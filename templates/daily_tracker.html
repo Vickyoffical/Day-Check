@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Track your daily routines and build consistent habits with Day-Check.">
+    
+    <title>Daily Tracker | Day-Check</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" >
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/daily_tracker.css') }}">  
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+</head>
+
+<body class = "dashboard-body">
+
+    <header class="dashboard-header">
+
+        <div class="container-fluid dashboard-header-inner">
+
+            <a class="brand dashboard-brand"
+                href="{{ url_for('dashboard') }}"
+                aria-label="Day-Check Dashboard">
+
+                <span class="brand-mark">
+                    <i class="bi bi-check2"></i>
+                </span>
+
+                <span class="brand-copy">
+                    <strong>Day-Check</strong>
+                    <small>ROUTINE TRACKER</small>
+                </span>
+
+            </a>
+
+            <div class="header-quote d-none d-lg-flex" aria-live="polite"> 
+                
+                <i class="bi bi-quote"></i>
+                <span id="motivationalQuote">
+                    Small steps, repeated daily, create meaningful change.
+                </span>
+
+            </div>
+
+            <div class="header-user-actions">
+
+                <div class="date-pill">
+                    <i class="bi bi-calendar3"></i>
+                    <span id="currentDate"></span>
+                </div>
+
+                <button
+                    class="icon-button theme-toggle"
+                    id="themeToggle"
+                    type="button"
+                    aria-label="Switch to dark mode"
+                    title="Toggle theme">
+
+                    <i class="bi bi-moon-stars"
+                        id="themeIcon"></i>
+
+                </button>
+                
+                <div class="user-chip">
+
+                    <span class="user-avatar">
+                        <i class="bi bi-person"></i>
+                    </span>
+
+                    <span class="user-name">
+                        {{ username|default('User', true)|e }}
+                    </span>
+
+                </div>
+
+                <button
+                    class="icon-button sidebar-toggle d-lg-none"
+                    id="sidebarToggle"
+                    type="button"
+                    aria-label="Open navigation"
+                    aria-controls="dashboardSidebar"
+                    aria-expanded="false">
+
+                    <i class="bi bi-list"></i>
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <div class="dashboard-shell">
+
+        <aside class="dashboard-sidebar" id="dashboardSidebar">
+
+            <div class="sidebar-label">
+                WORKSPACE
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Main navigation">
+
+                <a class="sidebar-link" href="{{ url_for('dashboard') }}">
+                    <i class="bi bi-grid-1x2"></i>
+                    <span>Progress Dashboard</span>
+                </a>
+
+                <a class="sidebar-link active" href="{{ url_for('daily_tracker')}}" aria-current="page">
+                    <i class="bi bi-calendar-check"></i>
+                    <span>Daily Tracker</span>
+                </a>
+
+                <a class="sidebar-link" href="{{ url_for('routine_management')}}">
+                    <i class="bi bi-arrow-repeat"></i>
+                    <span>Routine Management</span>
+                </a>
+
+                <a class="sidebar-link" href="{{ url_for('records_reports')}}">
+                    <i class="bi bi-bar-chart-line"></i>
+                    <span>Records &amp; Reports</span>
+                </a>
+
+                <a class="sidebar-link" href="{{ url_for('settings')}}">
+                    <i class="bi bi-sliders"></i>
+                    <span>Setting</span>
+                </a>
+
+                <a class="sidebar-link" href="{{ url_for('profile')}}">
+                    <i class="bi bi-person"></i>
+                    <span>Profile</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-footer-icon">
+                    <i class="bi bi-stars"></i>
+                </div>
+                <p>
+                    Small steps, repeated daily, create remarkable change.
+                </p>
+            </div>
+            
+        </aside> 
+
+        <button
+            class="sidebar-scrim"
+            id="sidebarScrim"
+            type="button"
+            aria-label="Close navigation">
+        </button>
+
+        <main class="dashboard-main">
+            <section class="welcome-section">
+                <div>
+                    <span class="eyebrow">
+                        <span class="eyebrow-dot"></span> 
+                        YOUR DAILY JOURNEY
+                    </span>
+
+                    <h1 id="welcomeHeading">
+                        Daily Tracker
+                    </h1>
+
+                    <p>
+                        Stay consistent, track your habits, and make every day count.
+                    </p>
+
+                </div>
+                
+                <div class="dt-quote">
+                    <i class="bi bi-quote"></i>
+                    <span id="dtQuote">Success is the sum of small efforts, repeated day in and day out.</span>
+                </div>
+
+            </section>
+
+            <section class="dt-datebar dt-panel" aria-label="Choose a date">
+                <div class="dt-date-controls">
+                    <button class="btn btn-outline-custom dt-icon-btn" id="dtPrev" aria-label="Previous day">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                    <div class="dt-date-display">
+                        <strong id="dtDateLabel">Today</strong>
+                        <small id="dtDateSub"></small>
+                    </div>
+                    <button class="btn btn-outline-custom dt-icon-btn" id="dtNext" aria-label="Next day">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+                <div class="dt-date-actions">
+                    <button class="btn btn-outline-custom btn-sm" id="dtToday">Today</button>
+                    <label class="dt-calendar-btn btn btn-primary-custom btn-sm" for="dtDate">
+                        <i class="bi bi-calendar3"></i> Choose date
+                    </label>
+                    <input type="date" id="dtDate" class="visually-hidden" aria-label="Choose date">
+                </div>
+            </section>
+
+            <section class="dt-summary-grid" aria-label="Daily progress">
+                <article class="dt-stat dt-panel">
+                    <span class="dt-stat-icon icon-blue"><i class="bi bi-calendar2-week"></i></span>
+                    <div><small>Scheduled</small><strong id="dtTotal">—</strong></div>
+                </article>
+                <article class="dt-stat dt-panel">
+                    <span class="dt-stat-icon icon-green"><i class="bi bi-check2-circle"></i></span>
+                    <div><small>Completed</small><strong id="dtCompleted">—</strong></div>
+                </article>
+                <article class="dt-stat dt-panel">
+                    <span class="dt-stat-icon icon-orange"><i class="bi bi-hourglass-split"></i></span>
+                    <div><small>Pending</small><strong id="dtPending">—</strong></div>
+                </article>
+                <article class="dt-stat dt-panel">
+                    <span class="dt-stat-icon icon-purple"><i class="bi bi-skip-forward-circle"></i></span>
+                    <div><small>Skipped</small><strong id="dtSkipped">—</strong></div>
+                </article>
+            </section>
+
+            <section class="dt-progress-panel dt-panel">
+                <div class="dt-progress-copy">
+                    <div>
+                        <span class="dt-section-kicker">DAILY OVERVIEW</span>
+                        <h2>Your progress</h2>
+                        <p id="dtProgressMessage">Every completed activity is a step forward.</p>
+                    </div>
+                    <strong class="dt-percent" id="dtPercent">0%</strong>
+                </div>
+                <div class="progress dt-progress-track" role="progressbar" aria-label="Daily completion"
+                     aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dtProgress">
+                    <div class="progress-bar" id="dtProgressBar" style="width: 0%"></div>
+                </div>
+                <div class="dt-progress-foot">
+                    <span id="dtProgressCount">0 of 0 activities completed</span>
+                    <span id="dtRemaining">No activities left to count</span>
+                </div>
+            </section>
+
+            <section class="dt-focus-panel" id="dtFocusPanel">
+                <div class="dt-focus-head">
+                    <div>
+                        <span class="dt-section-kicker">MAKE IT COUNT</span>
+                        <h2><i class="bi bi-lightning-charge-fill"></i> Today's Focus</h2>
+                        <p>Your high-priority activities for this selected date.</p>
+                    </div>
+                    <span class="dt-focus-count" id="dtFocusCount">0 priorities</span>
+                </div>
+                <div class="dt-focus-list" id="dtFocusList">
+                    <div class="dt-skeleton"></div>
+                </div>
+            </section>
+
+            <section class="dt-activities-section">
+                <div class="dt-activity-heading">
+                    <div>
+                        <span class="dt-section-kicker">YOUR SCHEDULE</span>
+                        <h2>Daily activities</h2>
+                        <p>Generated from your active routines and their schedules.</p>
+                    </div>
+                    <div class="dt-filters">
+                        <select id="dtCategory" class="form-select form-select-sm" aria-label="Filter by category">
+                            <option value="all">All categories</option>
+                        </select>
+                        <select id="dtStatus" class="form-select form-select-sm" aria-label="Filter by status">
+                            <option value="all">All statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="completed">Completed</option>
+                            <option value="skipped">Skipped</option>
+                            <option value="missed">Missed</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="dtActivityGroups">
+                    <div class="dt-loading">
+                        <span class="spinner-border spinner-border-sm"></span> Loading your schedule…
+                    </div>
+                </div>
+            </section>
+            <div class="dt-toast-region" id="dtToastRegion" aria-live="polite"></div>
+        </main>
+    </div>
+
+    <div class="modal fade" id="dtDetailsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content dt-modal">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="dtModalTitle">Activity details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="dtModalBody"></div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/daily_tracker.js') }}" defer></script>
+</body>
+</html>

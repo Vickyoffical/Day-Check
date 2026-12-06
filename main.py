@@ -2,6 +2,7 @@ from flask import Flask, render_template, request,redirect, url_for, flash, sess
 import mysql.connector
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
+from datetime import date
 
 app = Flask(__name__)
 app.secret_key = "my_secret_key"
@@ -52,6 +53,24 @@ def submit_signup():
             flash("Please fill in all required fields.", "Error")
             return redirect(url_for("signup"))
 
+        try:
+            dob_date = date.fromisoformat(date_of_birth)
+            today = date.today()
+            minimum_age = 18
+            
+            try:
+                cutoff_date = today.replace(year=today.year - minimum_age)
+            except ValueError:
+                cutoff_date = today.replace(year=today.year - minimum_age,day=28)
+
+            if dob_date > cutoff_date:
+                flash("You must be at least 18 years old to register.","Error")
+                return redirect(url_for("signup"))
+
+        except ValueError:
+            flash("Please enter a valid date of birth.", "Error")
+            return redirect(url_for("signup"))
+        
         # Check whether the email already exists
         crsr.execute(
             "SELECT Email FROM users WHERE Email = %s",
@@ -99,346 +118,209 @@ def submit_signup():
 @app.route("/login")
 def login():
     
-    # If the user is already logged in, open the profile
     if "user_email" in session:
         return redirect(url_for("profile"))
 
     return render_template("login.html")
 
-# @app.route("/submitlogin", methods=["GET","POST"])
-# def submit_login():
-
-#     conn = None
-#     crsr = None
-
-#     try:        
-#         conn = get_db_connection()
-#         crsr = conn.cursor(dictionary=True)
-        
-#         email = request.form.get("email", "").strip().lower()
-#         password = request.form.get("password", "")
-
-#         if not email or not password:
-#             flash("Please enter your email and password.", "Error")
-#             return redirect(url_for("login"))
-
-#         query = """
-#             SELECT Username, DOB, Email, Password
-#             FROM users
-#             WHERE Email = %s
-#         """
-
-#         crsr.execute(query, (email,))
-#         user = crsr.fetchone()
-
-#         if not user:
-#             flash("Account not found. Please sign up first.", "Error")
-#             return redirect(url_for("login"))
-
-#         db_password = user["Password"]
-
-#         if db_password is None:
-#             password_valid = False
-
-#         else:
-#             # Check passwords created using the current secure signup code
-#             try:
-#                 password_valid = check_password_hash(db_password, password)
-#             except (ValueError, TypeError):
-#                 password_valid = False
-
-#             # Support older accounts that stored plain-text passwords.
-#             # Upgrade the password to a secure hash after successful login.
-#             if not password_valid and db_password == password:
-
-#                 new_hash = generate_password_hash(password)
-
-#                 crsr.execute(
-#                     """
-#                     UPDATE users
-#                     SET Password = %s
-#                     WHERE Email = %s
-#                     """,
-#                     (new_hash, email)
-#                 )
-
-#                 conn.commit()
-#                 password_valid = True
-
-#         if not password_valid:
-#             flash("Incorrect email or password.", "Error")
-#             return redirect(url_for("login"))
-
-#         # Login successful: create the session
-#         session.clear()
-#         session["user_email"] = user["Email"]
-
-#         flash("Login successful!", "Success")
-
-#         # Redirect to profile page
-#         return redirect(url_for("profile"))
-
-#     except Exception as ex:
-#         print("Login Error:", repr(ex))
-
-#         flash("An error occurred during login. Check the terminal for details.", "Error")
-#         return redirect(url_for("login"))
-
-#     finally:
-#         if crsr:
-#             crsr.close()
-
-#         if conn and conn.is_connected():
-#             conn.close()
-
-# @app.route("/submitlogin", methods=["POST"])
-# def submit_login():
-
-#     conn = None
-#     crsr = None
-
-#     try:
-#         conn = get_db_connection()
-#         crsr = conn.cursor(dictionary=True)
-
-#         email = request.form.get("email", "").strip().lower()
-#         password = request.form.get("password", "")
-
-#         # Validate input
-#         if not email or not password:
-#             flash("Please enter your email and password.", "Error")
-#             return redirect(url_for("login"))
-
-#         # Find user
-#         query = """
-#             SELECT Username, DOB, Email, Password
-#             FROM users
-#             WHERE LOWER(Email) = %s
-#         """
-
-#         crsr.execute(query, (email,))
-#         user = crsr.fetchone()
-
-#         if not user:
-#             flash("Account not found. Please sign up first.", "Error")
-#             return redirect(url_for("login"))
-
-#         db_password = user["Password"]
-
-#         # Verify password
-#         password_valid = False
-
-#         if db_password:
-
-#             try:
-#                 password_valid = check_password_hash(
-#                     db_password, password
-#                 )
-#             except (ValueError, TypeError):
-#                 password_valid = False
-
-#             # Support older plain-text passwords
-#             if not password_valid and db_password == password:
-
-#                 new_hash = generate_password_hash(password)
-
-#                 crsr.execute(
-#                     """
-#                     UPDATE users
-#                     SET Password = %s
-#                     WHERE Email = %s
-#                     """,
-#                     (new_hash, user["Email"])
-#                 )
-
-#                 conn.commit()
-#                 password_valid = True
-
-#         if not password_valid:
-#             flash("Incorrect email or password.", "Error")
-#             return redirect(url_for("login"))
-
-#         # Close database resources before redirecting
-#         crsr.close()
-#         crsr = None
-
-#         conn.close()
-#         conn = None
-
-#         # Create login session
-#         session.clear()
-#         session["user_email"] = user["Email"]
-
-#         session.permanent = True
-
-#         flash("Login successful!", "Success")
-
-#         return redirect(url_for("profile"))
-
-#     except Exception as ex:
-
-#         print("Login Error:", repr(ex))
-
-#         flash(
-#             "An error occurred during login. Check the terminal for details.",
-#             "Error"
-#         )
-
-#         return redirect(url_for("login"))
-
-#     finally:
-
-#         if crsr:
-#             crsr.close()
-
-#         if conn and conn.is_connected():
-#             conn.close()
-
 @app.route("/submitlogin", methods=["GET","POST"])
 def submit_login():
 
-    # Get email and password from HTML form
-    email = request.form.get("email")
-    password = request.form.get("password")
-
-    # Temporary login verification
-    if email and password:
-
-        # Redirect to profile page
-        return redirect(url_for("profile"))
-
-    else:
-        return "Please enter Email and Password"
-
-@app.route("/dashboard")
-# @login_required
-def dashboard():
-
-    conn = None
-    crsr = None
-
+    # conn = None
+    # crsr = None
+        
     try:
+        email = request.form.get("email")
+        password = request.form.get("password")
+
+        if not email and not password:
+            flash("Please enter your email and password.", "Error")
+            return redirect(url_for("login"))
+        
         conn = get_db_connection()
         crsr = conn.cursor(dictionary=True)
-
-        crsr.execute(
-            """
-            SELECT Username
-            FROM users
-            WHERE Email = %s
-            """,
-            (session["user_email"],)
-        )
-
+        
+        query = '''SELECT Username, DOB, email, Password FROM users WHERE Email = %s'''
+        crsr.execute(query,(email,))
         user = crsr.fetchone()
+        
+    #     if not user:
+    #         print("Account Not Found. Please Signup first.","Error")
+    #         return redirect(url_for("login"))
+        
+        db_password = user["Password"]
 
-        if not user:
-            session.clear()
-            flash("User account not found. Please login again.", "Error")
+
+        if not db_password or not check_password_hash(db_password, password):
+            password_valid = False
+            flash("Incorrect email or password.", "Error")
             return redirect(url_for("login"))
+        
+    #     session.clear()
+    #     session["user_email"] = user["Email"]
+    #     session["username"] = user["Username"]
 
-        return render_template(
-            "dashboard.html",
-            username=user["Username"],
-            dashboard_data={}
-        )
-
-    except Exception as ex:
-        print("Dashboard Error:", repr(ex))
-        flash("Unable to load dashboard.", "Error")
-        return redirect(url_for("login"))
-
-    finally:
-        if crsr:
-            crsr.close()
-
-        if conn and conn.is_connected():
-            conn.close()
-
-    return render_template(
-        "dashboard.html",
-        username="Vkky",
-        dashboard_data=dashboard_data
-    )
-
-
-@app.route("/profile")
-# @login_required
-def profile():
-
-    conn = None
-    crsr = None
-
-    try:
-        conn = get_db_connection()
-        crsr = conn.cursor(dictionary=True)
-
-        crsr.execute(
-            """
-            SELECT Username, DOB, Email
-            FROM users
-            WHERE Email = %s
-            """,
-            (session["user_email"],)
-        )
-
-        user = crsr.fetchone()
-
-        if not user:
-            session.clear()
-            flash("User account not found. Please login again.", "Error")
-            return redirect(url_for("login"))
-
-        return render_template(
-            "profile.html",
-            user=user
-        )
-
-    except Exception as ex:
-        print("Profile Error:", repr(ex))
-        flash("Unable to load profile. Check the terminal for details.", "Error")
-        return redirect(url_for("login"))
-
-    finally:
-        if crsr:
-            crsr.close()
-
-        if conn and conn.is_connected():
-            conn.close()
+        flash("Login successful!", "Success")
+        
+        return redirect(url_for("dashboard"))  
     
-    conn = None
-    crsr = None
-
-    try:
-        conn = get_db_connection()
-        crsr = conn.cursor(dictionary=True)
-
-        # Temporarily load the first registered user
-        crsr.execute("""
-            SELECT Username, DOB, Email
-            FROM users
-            LIMIT 1
-        """)
-
-        user = crsr.fetchone()
-
-        if not user:
-            flash("No user registered yet. Please sign up first.", "Error")
-            return redirect(url_for("signup"))
-
-        return render_template("profile.html", user=user)
-
     except Exception as ex:
-        print("Profile Error:", repr(ex))
-        flash("Unable to load profile.", "Error")
+        print("Login Error:", repr(ex))
+        flash("An error occurred during login. Check the terminal for details.", "Error")
         return redirect(url_for("login"))
-
+    
     finally:
         if crsr:
             crsr.close()
 
         if conn and conn.is_connected():
             conn.close()
+
+    #Bhramstra
+    # email = request.form.get("email")
+    # password = request.form.get("password")
+
+    # if not email and not password:
+    #     flash("Please enter your email and password.", "Error")
+    #     return redirect(url_for("login"))
+
+    # if email and password:
+    #     return redirect(url_for("dashboard"))
+    # else:
+    #     return "Please enter Email and Password"
+
+@app.route("/dashboard") # @login_required
+def dashboard():
+    return render_template("dashboard.html", username = session.get("username","User")) 
+    # conn = None
+    # crsr = None
+
+    # try:
+        
+
+    #     crsr.execute(
+    #         """
+    #         SELECT Username
+    #         FROM users
+    #         WHERE Email = %s
+    #         """,
+    #         (session["user_email"],)
+    #     )
+
+    #     user = crsr.fetchone()
+
+    #     if not user:
+    #         session.clear()
+    #         flash("User account not found. Please login again.", "Error")
+    #         return redirect(url_for("login"))
+
+    #     return render_template(
+    #         "dashboard.html",
+    #         username=user["Username"],
+    #         dashboard_data={}
+    #     )
+
+    # except Exception as ex:
+    #     print("Dashboard Error:", repr(ex))
+    #     flash("Unable to load dashboard.", "Error")
+    #     return redirect(url_for("login"))
+
+    # finally:
+    #     if crsr:
+    #         crsr.close()
+
+    #     if conn and conn.is_connected():
+    #         conn.close()
+
+    # return render_template(
+    #     "dashboard.html",
+    #     username="Vkky",
+    #     dashboard_data=dashboard_data
+    # )
+    
+@app.route("/routine_management")
+def routine_management():
+    
+    return render_template("routine_management.html")
+
+@app.route("/profile") # @login_required
+def profile():
+    
+    return render_template("profile.html",user="Vkky")
+    # conn = None
+    # crsr = None
+
+    # try:
+    #     conn = get_db_connection()
+    #     crsr = conn.cursor(dictionary=True)
+
+    #     crsr.execute(
+    #         """
+    #         SELECT Username, DOB, Email
+    #         FROM users
+    #         WHERE Email = %s
+    #         """,
+    #         (session["user_email"],)
+    #     )
+
+    #     user = crsr.fetchone()
+
+    #     if not user:
+    #         session.clear()
+    #         flash("User account not found. Please login again.", "Error")
+    #         return redirect(url_for("login"))
+
+    #     return render_template(
+    #         "profile.html",
+    #         user=user
+    #     )
+
+    # except Exception as ex:
+    #     print("Profile Error:", repr(ex))
+    #     flash("Unable to load profile. Check the terminal for details.", "Error")
+    #     return redirect(url_for("login"))
+
+    # finally:
+    #     if crsr:
+    #         crsr.close()
+
+    #     if conn and conn.is_connected():
+    #         conn.close()
+    
+    # conn = None
+    # crsr = None
+
+    # try:
+    #     conn = get_db_connection()
+    #     crsr = conn.cursor(dictionary=True)
+
+    #     # Temporarily load the first registered user
+    #     crsr.execute("""
+    #         SELECT Username, DOB, Email
+    #         FROM users
+    #         LIMIT 1
+    #     """)
+
+    #     user = crsr.fetchone()
+
+    #     if not user:
+    #         flash("No user registered yet. Please sign up first.", "Error")
+    #         return redirect(url_for("signup"))
+
+    #     return render_template("profile.html", user=user)
+
+    # except Exception as ex:
+    #     print("Profile Error:", repr(ex))
+    #     flash("Unable to load profile.", "Error")
+    #     return redirect(url_for("login"))
+
+    # finally:
+    #     if crsr:
+    #         crsr.close()
+
+    #     if conn and conn.is_connected():
+    #         conn.close()
+    
 
 @app.route("/records_reports")
 # @login_required

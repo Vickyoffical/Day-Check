@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Personalize your Day-Check routine tracker experience.">
+  <title>Settings | Day-Check</title>
+
+  <!-- Keep your existing shared stylesheet. Load page CSS after it. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
+</head>
+<body class="dc-settings-page">
+  <header class="dc-header">
+    <a class="brand dc-brand" href="{{ url_for('dashboard') }}" aria-label="Day-Check dashboard">
+      <span class="brand-mark"><i class="bi bi-check2-circle"></i></span>
+      <span class="brand-copy"><strong>Day-Check</strong><small>ROUTINE TRACKER</small></span>
+    </a>
+    <div class="dc-quote" id="headerQuote">
+      <i class="bi bi-quote"></i>
+      <span>Small steps, repeated daily, create meaningful change.</span>
+    </div>
+    <div class="dc-user-actions">
+      <button class="dc-icon-btn" id="headerThemeToggle" type="button" aria-label="Toggle light and dark appearance" title="Toggle appearance">
+        <i class="bi bi-moon-stars"></i>
+      </button>
+      <a class="dc-user-link" href="{{ url_for('profile') }}">
+        <span class="user-avatar"><i class="bi bi-person"></i></span>
+        <span class="user-name">{{ username|default('User', true)|e }}</span>
+      </a>
+      <button class="dc-icon-btn dc-mobile-menu" id="sidebarToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <i class="bi bi-list"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="dc-app-shell">
+    <aside class="dc-sidebar" id="appSidebar">
+      <div class="dc-sidebar-label">WORKSPACE</div>
+      <nav class="dc-side-nav" aria-label="Main navigation">
+        <!-- Adjust endpoint names here if your existing Flask functions use different names. -->
+        <a href="{{ url_for('dashboard') }}" class="dc-side-link"><i class="bi bi-grid-1x2"></i><span>Progress Dashboard</span></a>
+        <a href="{{ url_for('daily_tracker') }}" class="dc-side-link"><i class="bi bi-calendar2-check"></i><span>Daily Tracker</span></a>
+        <a href="{{ url_for('routine_management') }}" class="dc-side-link"><i class="bi bi-list-check"></i><span>Routine Management</span></a>
+        <a href="{{ url_for('records_reports') }}" class="dc-side-link"><i class="bi bi-bar-chart-line"></i><span>Records &amp; Reports</span></a>
+        <a href="{{ url_for('settings') }}" class="dc-side-link active" aria-current="page"><i class="bi bi-sliders"></i><span>Setting</span></a>
+        <a href="{{ url_for('profile') }}" class="dc-side-link"><i class="bi bi-person"></i><span>Profile</span></a>
+      </nav>
+      <div class="dc-sidebar-note">
+        <span class="dc-note-icon"><i class="bi bi-stars"></i></span>
+        <strong>Make every day count</strong>
+        <p>Build small habits that move you forward.</p>
+      </div>
+    </aside>
+
+    <main class="dc-main">
+      <div class="dc-page-heading">
+        <div>
+          <div class="dc-eyebrow"><span></span> PERSONAL WORKSPACE</div>
+          <h1>Settings</h1>
+          <p>Personalize your Day-Check experience and manage your preferences.</p>
+        </div>
+        <div class="dc-heading-actions">
+          <span class="dc-save-state" id="saveState" role="status" aria-live="polite"><i class="bi bi-cloud-check"></i> All changes saved</span>
+          <button class="btn btn-outline-custom dc-reset-top" id="resetDefaultsTop" type="button"><i class="bi bi-arrow-counterclockwise"></i> Reset defaults</button>
+        </div>
+      </div>
+
+      <div class="dc-settings-layout">
+        <div class="dc-settings-content">
+          <!-- APPEARANCE -->
+          <section class="dc-panel dc-appearance-panel" id="appearanceSection">
+            <div class="dc-panel-heading">
+              <div class="dc-section-icon dc-icon-violet"><i class="bi bi-palette2"></i></div>
+              <div><h2>Appearance &amp; Themes</h2><p>Choose a look that makes your workspace feel right.</p></div>
+            </div>
+
+            <div class="dc-subsection">
+              <div class="dc-subheading"><h3>Theme mode</h3><span>Controls light and dark appearance</span></div>
+              <div class="dc-mode-options" role="group" aria-label="Theme mode">
+                <button class="dc-mode-card" data-mode="light" type="button"><i class="bi bi-sun"></i><span>Light</span><small>Bright and clear</small></button>
+                <button class="dc-mode-card" data-mode="dark" type="button"><i class="bi bi-moon-stars"></i><span>Dark</span><small>Easy on the eyes</small></button>
+                <button class="dc-mode-card" data-mode="system" type="button"><i class="bi bi-display"></i><span>System</span><small>Follow your device</small></button>
+              </div>
+            </div>
+
+            <div class="dc-subsection dc-theme-subsection">
+              <div class="dc-subheading dc-theme-heading"><div><h3>Theme collection</h3><span>Preview a theme before applying it</span></div><span class="dc-theme-count">6 themes</span></div>
+              <div class="dc-theme-grid" id="themeGrid">
+                <article class="dc-theme-card" data-theme-card="default-blue">
+                  <div class="dc-theme-preview preview-blue"><div class="mini-sidebar"></div><div class="mini-workspace"><div class="mini-top"></div><div class="mini-card"></div><div class="mini-row"><i></i><i></i></div><b></b></div></div>
+                  <div class="dc-theme-info"><div><strong>Default Blue</strong><small>Classic Day-Check identity</small></div><span class="dc-active-tag"><i class="bi bi-check-circle-fill"></i> Active</span></div>
+                  <div class="dc-theme-actions"><button class="dc-preview-btn" type="button" data-preview-theme="default-blue">Preview</button><button class="dc-select-theme" type="button" data-apply-theme="default-blue">Select theme</button></div>
+                </article>
+                <article class="dc-theme-card" data-theme-card="midnight-dark">
+                  <div class="dc-theme-preview preview-midnight"><div class="mini-sidebar"></div><div class="mini-workspace"><div class="mini-top"></div><div class="mini-card"></div><div class="mini-row"><i></i><i></i></div><b></b></div></div>
+                  <div class="dc-theme-info"><div><strong>Midnight Dark</strong><small>Focused, low-light workspace</small></div><span class="dc-active-tag"><i class="bi bi-check-circle-fill"></i> Active</span></div>
+                  <div class="dc-theme-actions"><button class="dc-preview-btn" type="button" data-preview-theme="midnight-dark">Preview</button><button class="dc-select-theme" type="button" data-apply-theme="midnight-dark">Select theme</button></div>
+                </article>
+                <article class="dc-theme-card" data-theme-card="forest-green">
+                  <div class="dc-theme-preview preview-forest"><div class="mini-sidebar"></div><div class="mini-workspace"><div class="mini-top"></div><div class="mini-card"></div><div class="mini-row"><i></i><i></i></div><b></b></div></div>
+                  <div class="dc-theme-info"><div><strong>Forest Green</strong><small>Grounded and refreshing</small></div><span class="dc-active-tag"><i class="bi bi-check-circle-fill"></i> Active</span></div>
+                  <div class="dc-theme-actions"><button class="dc-preview-btn" type="button" data-preview-theme="forest-green">Preview</button><button class="dc-select-theme" type="button" data-apply-theme="forest-green">Select theme</button></div>
+                </article>
+                <article class="dc-theme-card" data-theme-card="ocean-breeze">
+                  <div class="dc-theme-preview preview-ocean"><div class="mini-sidebar"></div><div class="mini-workspace"><div class="mini-top"></div><div class="mini-card"></div><div class="mini-row"><i></i><i></i></div><b></b></div></div>
+                  <div class="dc-theme-info"><div><strong>Ocean Breeze</strong><small>Calm blue and teal tones</small></div><span class="dc-active-tag"><i class="bi bi-check-circle-fill"></i> Active</span></div>
+                  <div class="dc-theme-actions"><button class="dc-preview-btn" type="button" data-preview-theme="ocean-breeze">Preview</button><button class="dc-select-theme" type="button" data-apply-theme="ocean-breeze">Select theme</button></div>
+                </article>
+                <article class="dc-theme-card" data-theme-card="lavender-dream">
+                  <div class="dc-theme-preview preview-lavender"><div class="mini-sidebar"></div><div class="mini-workspace"><div class="mini-top"></div><div class="mini-card"></div><div class="mini-row"><i></i><i></i></div><b></b></div></div>
+                  <div class="dc-theme-info"><div><strong>Lavender Dream</strong><small>Soft purple and violet hues</small></div><span class="dc-active-tag"><i class="bi bi-check-circle-fill"></i> Active</span></div>
+                  <div class="dc-theme-actions"><button class="dc-preview-btn" type="button" data-preview-theme="lavender-dream">Preview</button><button class="dc-select-theme" type="button" data-apply-theme="lavender-dream">Select theme</button></div>
+                </article>
+                <article class="dc-theme-card" data-theme-card="sunset-glow">
+                  <div class="dc-theme-preview preview-sunset"><div class="mini-sidebar"></div><div class="mini-workspace"><div class="mini-top"></div><div class="mini-card"></div><div class="mini-row"><i></i><i></i></div><b></b></div></div>
+                  <div class="dc-theme-info"><div><strong>Sunset Glow</strong><small>Warm orange and pink accents</small></div><span class="dc-active-tag"><i class="bi bi-check-circle-fill"></i> Active</span></div>
+                  <div class="dc-theme-actions"><button class="dc-preview-btn" type="button" data-preview-theme="sunset-glow">Preview</button><button class="dc-select-theme" type="button" data-apply-theme="sunset-glow">Select theme</button></div>
+                </article>
+              </div>
+              <div class="dc-preview-banner" id="previewBanner" hidden>
+                <div><i class="bi bi-eye"></i><span>Previewing <strong id="previewThemeName">theme</strong>. Your saved theme has not changed.</span></div>
+                <div><button class="btn btn-sm btn-outline-custom" id="cancelPreview" type="button">Cancel preview</button><button class="btn btn-sm btn-primary-custom" id="applyPreview" type="button">Apply theme</button></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- DISPLAY -->
+          <section class="dc-panel" id="displaySection">
+            <div class="dc-panel-heading">
+              <div class="dc-section-icon dc-icon-blue"><i class="bi bi-window"></i></div>
+              <div><h2>Display Preferences</h2><p>Fine-tune how your workspace is arranged.</p></div>
+            </div>
+            <div class="dc-settings-list">
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Compact mode</strong><small>Reduce spacing and card sizes to fit more information.</small></div><label class="dc-switch"><input type="checkbox" data-setting="compactMode"><span></span></label></div>
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Sidebar behavior</strong><small>Choose whether the navigation stays expanded or collapsed.</small></div><select class="form-select dc-select" data-setting="sidebarState"><option value="expanded">Expanded</option><option value="collapsed">Collapsed</option></select></div>
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Default dashboard view</strong><small>Choose the first page to open after login.</small></div><select class="form-select dc-select" data-setting="defaultDashboardView"><option value="dashboard">Progress Dashboard</option><option value="daily_tracker">Daily Tracker</option><option value="routine_management">Routine Management</option><option value="records_reports">Records &amp; Reports</option></select></div>
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Show motivational quotes</strong><small>Display an encouraging quote in the page header.</small></div><label class="dc-switch"><input type="checkbox" data-setting="showQuotes" checked><span></span></label></div>
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Interface animations</strong><small>Enable subtle transitions and motion effects.</small></div><label class="dc-switch"><input type="checkbox" data-setting="animationsEnabled" checked><span></span></label></div>
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Font size</strong><small>Adjust the overall text size for comfortable reading.</small></div><select class="form-select dc-select" data-setting="fontSize"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></div>
+            </div>
+          </section>
+
+          <!-- TRACKER -->
+          <section class="dc-panel" id="trackerSection">
+            <div class="dc-panel-heading">
+              <div class="dc-section-icon dc-icon-green"><i class="bi bi-calendar2-week"></i></div>
+              <div><h2>Routine &amp; Tracker Preferences</h2><p>Set defaults for your daily planning workflow.</p></div>
+            </div>
+            <div class="dc-settings-list">
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Start of week</strong><small>Choose the first day shown in weekly views.</small></div><select class="form-select dc-select" data-setting="startOfWeek"><option value="monday">Monday</option><option value="sunday">Sunday</option></select></div>
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Default Daily Tracker view</strong><small>Choose how your scheduled activities are displayed.</small></div><select class="form-select dc-select" data-setting="dailyTrackerView"><option value="timeline">Timeline</option><option value="list">List</option></select></div>
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Default activity status filter</strong><small>Set the filter applied when opening Daily Tracker.</small></div><select class="form-select dc-select" data-setting="activityStatusFilter"><option value="all">All activities</option><option value="pending">Pending</option><option value="completed">Completed</option></select></div>
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Show completed activities</strong><small>Keep completed activities visible in your daily view.</small></div><label class="dc-switch"><input type="checkbox" data-setting="showCompletedActivities" checked><span></span></label></div>
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Highlight high-priority activities</strong><small>Make high-priority items easier to identify.</small></div><label class="dc-switch"><input type="checkbox" data-setting="highlightPriority" checked><span></span></label></div>
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Daily progress reminder</strong><small>Remind yourself to review your progress each day.</small></div><label class="dc-switch"><input type="checkbox" data-setting="dailyProgressReminder"><span></span></label></div>
+            </div>
+          </section>
+
+          <!-- NOTIFICATIONS -->
+          <section class="dc-panel" id="notificationSection">
+            <div class="dc-panel-heading">
+              <div class="dc-section-icon dc-icon-orange"><i class="bi bi-bell"></i></div>
+              <div><h2>Notification Preferences</h2><p>Choose which updates you would like to receive.</p></div>
+            </div>
+            <div class="dc-settings-list">
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Daily routine reminder</strong><small>A reminder to begin your planned routines.</small></div><label class="dc-switch"><input type="checkbox" data-setting="notifications.dailyRoutine"><span></span></label></div>
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Upcoming activity reminder</strong><small>Get notified before a scheduled activity.</small></div><label class="dc-switch"><input type="checkbox" data-setting="notifications.upcomingActivity"><span></span></label></div>
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Missed activity reminder</strong><small>Receive an update when an activity is missed.</small></div><label class="dc-switch"><input type="checkbox" data-setting="notifications.missedActivity"><span></span></label></div>
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Daily progress summary</strong><small>A short overview of your daily completion.</small></div><label class="dc-switch"><input type="checkbox" data-setting="notifications.dailySummary"><span></span></label></div>
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Weekly progress summary</strong><small>A recap of your consistency and achievements.</small></div><label class="dc-switch"><input type="checkbox" data-setting="notifications.weeklySummary"><span></span></label></div>
+            </div>
+            <div class="dc-reminder-options">
+              <div><label for="reminderTime" class="form-label">Preferred reminder time</label><input class="form-control dc-input" type="time" id="reminderTime" data-setting="reminderTime" value="08:00"></div>
+              <div><label for="notificationFrequency" class="form-label">Notification frequency</label><select class="form-select dc-select" id="notificationFrequency" data-setting="notificationFrequency"><option value="once">Once per event</option><option value="daily">Daily</option><option value="weekly">Weekly</option></select></div>
+            </div>
+            <p class="dc-inline-note"><i class="bi bi-info-circle"></i> These controls save your preferences in this browser for now. Actual reminders require a backend scheduler and a delivery channel.</p>
+          </section>
+
+          <!-- PRIVACY -->
+          <section class="dc-panel" id="privacySection">
+            <div class="dc-panel-heading">
+              <div class="dc-section-icon dc-icon-pink"><i class="bi bi-shield-lock"></i></div>
+              <div><h2>Privacy &amp; Account Preferences</h2><p>Manage how your information is shown and retained.</p></div>
+            </div>
+            <div class="dc-settings-list">
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Show profile information</strong><small>Display your profile details in the application interface.</small></div><label class="dc-switch"><input type="checkbox" data-setting="showProfileInfo" checked><span></span></label></div>
+              <div class="dc-setting-row"><div class="dc-setting-copy"><strong>Activity history tracking</strong><small>Allow Day-Check to record activity completion history.</small></div><label class="dc-switch"><input type="checkbox" data-setting="activityHistoryTracking" checked><span></span></label></div>
+            </div>
+            <div class="dc-privacy-actions">
+              <div><strong>Download my data</strong><small>Request an export of your account and routine information.</small></div>
+              <button class="btn btn-outline-custom" id="downloadData" type="button"><i class="bi bi-download"></i> Download data</button>
+            </div>
+            <div class="dc-danger-zone">
+              <div><strong>Reset application preferences</strong><small>Restore theme, display, tracker, and notification preferences to their defaults.</small></div>
+              <button class="btn btn-danger-soft" id="resetPreferences" type="button"><i class="bi bi-arrow-counterclockwise"></i> Reset preferences</button>
+            </div>
+            <div class="dc-privacy-actions dc-clear-theme">
+              <div><strong>Clear theme and display preferences</strong><small>Clear only appearance and layout choices from this browser.</small></div>
+              <button class="btn btn-outline-custom" id="clearDisplay" type="button">Clear display settings</button>
+            </div>
+          </section>
+
+          <!-- ABOUT -->
+          <section class="dc-panel dc-about-panel" id="aboutSection">
+            <div class="dc-panel-heading">
+              <div class="dc-section-icon dc-icon-teal"><i class="bi bi-info-circle"></i></div>
+              <div><h2>About Day-Check</h2><p>A little more about your productivity companion.</p></div>
+            </div>
+            <div class="dc-about-brand">
+              <span class="brand-mark"><i class="bi bi-check2-circle"></i></span>
+              <div><strong>Day-Check – Routine Tracker</strong><small>Version 1.0</small></div>
+            </div>
+            <blockquote>“Every day, one step closer to growth and self-improvement.”</blockquote>
+            <p class="dc-about-description">Day-Check helps you organize daily activities, build positive habits, manage routines, and monitor your personal progress—one day at a time.</p>
+            <div class="dc-about-links"><a href="#" data-placeholder-link="Help &amp; Support"><i class="bi bi-life-preserver"></i> Help &amp; Support</a><a href="#" data-placeholder-link="Privacy Policy"><i class="bi bi-file-earmark-text"></i> Privacy Policy</a></div>
+          </section>
+
+          <div class="dc-bottom-actions">
+            <button class="btn btn-outline-custom" id="discardChanges" type="button">Discard changes</button>
+            <button class="btn btn-primary-custom" id="savePreferences" type="button"><i class="bi bi-check2"></i> Save Changes</button>
+          </div>
+          <div class="dc-feedback" id="settingsFeedback" role="status" aria-live="polite" hidden></div>
+        </div>
+
+        <aside class="dc-settings-rail">
+          <div class="dc-rail-card">
+            <span class="dc-rail-icon"><i class="bi bi-sliders2"></i></span>
+            <strong>Your workspace, your way</strong>
+            <p>Changes to appearance and display controls are reflected immediately. Save to keep them on this device.</p>
+            <a href="#appearanceSection">Personalize appearance <i class="bi bi-arrow-up-right"></i></a>
+          </div>
+          <div class="dc-rail-card dc-rail-shortcuts">
+            <strong>On this page</strong>
+            <a href="#appearanceSection">Appearance &amp; Themes</a>
+            <a href="#displaySection">Display Preferences</a>
+            <a href="#trackerSection">Routine &amp; Tracker</a>
+            <a href="#notificationSection">Notifications</a>
+            <a href="#privacySection">Privacy &amp; Account</a>
+            <a href="#aboutSection">About Day-Check</a>
+          </div>
+          <div class="dc-rail-tip"><i class="bi bi-lightbulb"></i><p><strong>Good to know</strong><br>Browser-saved preferences are a development convenience. Connect the settings API before deploying multi-device accounts.</p></div>
+        </aside>
+      </div>
+      <footer class="dc-footer">© {{ current_year|default(2026) }} Day-Check. Small steps make a big difference.</footer>
+    </main>
+  </div>
+
+  <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content dc-modal">
+      <div class="modal-body">
+        <span class="dc-modal-icon"><i class="bi bi-exclamation-triangle"></i></span>
+        <h2 id="confirmTitle">Confirm action</h2><p id="confirmMessage">Are you sure you want to continue?</p>
+        <div class="dc-modal-actions"><button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-danger" id="confirmAction">Continue</button></div>
+      </div>
+    </div></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+</body>
+</html>

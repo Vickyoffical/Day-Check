@@ -189,7 +189,7 @@
               <li><i class="bi bi-check-circle-fill"></i> Follow weekly productivity trends</li>
               <li><i class="bi bi-check-circle-fill"></i> Keep an eye on habits and routines</li>
             </ul>
-            <a href="signup.html" class="text-link">Start tracking your progress <i class="bi bi-arrow-right"></i></a>
+            <a href="{{ url_for('signup') }}" class="text-link">Start tracking your progress <i class="bi bi-arrow-right"></i></a>
             <p class="sample-note">* All figures shown are illustrative sample data.</p>
           </div>
           <div class="col-lg-7">
@@ -281,5 +281,12 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="static/js/script.js"></script>
+  {% with messages = get_flashed_messages() %}
+      {% for message in messages%}
+          <script>
+              alert("{{ message }}");
+          </script>
+      {% endfor %}
+  {% endwith %}
 </body>
 </html>

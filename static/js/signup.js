@@ -15,13 +15,30 @@
 
   // A date input's max attribute prevents choosing a future date in the browser.
   const today = new Date();
-  const localToday = [
-    today.getFullYear(),
-    String(today.getMonth() + 1).padStart(2, "0"),
-    String(today.getDate()).padStart(2, "0")
+  const minimumAge = 18;
+
+  const cutoffDate = new Date(
+    today.getFullYear() - minimumAge,
+    today.getMonth(),
+    today.getDate()
+  );
+
+  const maxAllowedDOB = [
+    cutoffDate.getFullYear(),
+    String(cutoffDate.getMonth() + 1).padStart(2, "0"),
+    String(cutoffDate.getDate()).padStart(2, "0")
   ].join("-");
-  dob.max = localToday;
-  document.getElementById("currentYear").textContent = today.getFullYear();
+
+  dob.max = maxAllowedDOB;
+
+  document.getElementById("currentYear").textContent= today.getFullYear();
+  // const localToday = [
+  //   today.getFullYear(),
+  //   String(today.getMonth() + 1).padStart(2, "0"),
+  //   String(today.getDate()).padStart(2, "0")
+  // ].join("-");
+  // dob.max = localToday;
+  // document.getElementById("currentYear").textContent = today.getFullYear();
 
   const rules = {
     length: value => value.length >= 8,
@@ -66,14 +83,15 @@
   }
 
   function validateUsername(show = true) {
-    const valid = /^[A-Za-z0-9_]{3,24}$/.test(username.value.trim());
+    const value = username.value.trim()
+    const valid = /^[A-Za-z0-9_]{3,24}$/.test(value);
     if (show || username.value) setValidity(username, valid);
     return valid;
   }
 
   function validateDob(show = true) {
     const value = dob.value;
-    const valid = Boolean(value) && value <= localToday && !Number.isNaN(Date.parse(value));
+    const valid = Boolean(value) && value <= maxAllowedDOB;
     if (show || value) setValidity(dob, valid);
     return valid;
   }

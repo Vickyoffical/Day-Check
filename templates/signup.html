@@ -18,12 +18,12 @@
   <!-- Minimal brand header -->
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="landing_page.html" aria-label="Day-Check home">
-        <span class="brand-mark" aria-hidden="true"><i class="bi bi-check2"></i></span>
+      <a class="brand" href="{{ url_for('landing_page') }}" aria-label="Day-Check home">
+        <span class="brand-mark" aria-hidden="true">
+          <i class="bi bi-check2"></i></span>
         <span class="brand-copy">
           <strong>Day-Check</strong>
-          <small>ROUTINE TRACKER</small>
-        </span>
+          <small>ROUTINE TRACKER</small></span>
       </a>
       <span class="header-caption"><i class="bi bi-shield-check"></i> Your growth, your pace</span>
     </div>
@@ -84,9 +84,9 @@
                 <i class="bi bi-person input-icon" aria-hidden="true"></i>
                 <input class="form-control has-icon" type="text" id="username" name="username"
                        placeholder="Enter your username" autocomplete="username"
-                       minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" required>
+                       minlength="3" maxlength="24" pattern="[A-Za-z]{3,24}" required>
               </div>
-              <div class="invalid-feedback">Use 3–24 characters: letters, numbers, or underscores.</div>
+              <div class="invalid-feedback">Username must contain only letters (A–Z), with 3–24 characters..</div>
             </div>
 
             <div class="mb-3">
@@ -96,7 +96,7 @@
                 <input class="form-control has-icon" type="date" id="date_of_birth" name="date_of_birth"
                        autocomplete="bday" required>
               </div>
-              <div class="invalid-feedback">Please choose a valid date that is not in the future.</div>
+              <div class="invalid-feedback">You must be at least 18 years old to register.</div>
             </div>
 
             <div class="mb-3">
@@ -156,7 +156,7 @@
           </button>
           <p class="oauth-note" id="googleNote" aria-live="polite">Google sign-in will be available once authentication is configured.</p>
 
-          <p class="login-prompt">Already have an account? <a href="login.html">Login</a></p>
+          <p class="login-prompt">Already have an account? <a href="{{ url_for('login')}}">Login</a></p>
         </section>
       </div>
       <footer class="page-footer">© <span id="currentYear"></span> Day-Check. Made for your everyday progress.</footer>
@@ -165,5 +165,12 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="static/js/signup.js"></script>
+  {% with messages = get_flashed_messages() %}
+      {% for message in messages%}
+          <script>
+              alert("{{ message }}");
+          </script>
+      {% endfor %}
+  {% endwith %}
 </body>
 </html>

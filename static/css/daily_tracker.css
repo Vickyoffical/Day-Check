@@ -1,0 +1,60 @@
+/* Day-Check Daily Tracker — page-specific styles; relies on shared style.css tokens */
+:root{--dt-primary:var(--primary,#3157D5);--dt-purple:var(--purple,#8175DB);--dt-green:var(--green,#42B883);--dt-bg:var(--bg,#F7F8FC);--dt-navy:var(--navy,#202B45);--dt-muted:var(--muted,#737B8C);--dt-line:var(--line,#E9ECF4)}
+.dt-shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:calc(100vh - 82px);background:var(--dt-bg);font-family:"DM Sans",sans-serif;color:var(--dt-navy)}
+.dt-sidebar{text-decoration: none; padding:28px 16px;background:#fff;border-right:1px solid var(--dt-line);display:flex;flex-direction:column;gap:7px}
+.dt-side-label,.dt-section-kicker{font-size:10px;font-weight:800;letter-spacing:.15em;color:#9aa2b3}
+.dt-side-label{padding:0 14px 12px}
+.dt-nav-link{text-decoration: none;  display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:11px;color:#687286;font-size:13px;font-weight:650;transition:.2s}
+.dt-nav-link i{font-size:17px;width:20px;text-align:center}
+.dt-nav-link:hover{color:var(--dt-primary);background:#f5f6ff}
+.dt-nav-link.active{color:var(--dt-primary);background:#edf1ff}
+.dt-sidebar-note{margin-top:auto;padding:17px 15px;border-radius:14px;background:linear-gradient(135deg,#f1f3ff,#f7f4ff);color:#6965a8}
+.dt-sidebar-note i{font-size:19px}.dt-sidebar-note p{margin:8px 0 0;font-size:11px;line-height:1.65}
+.dt-main{width:100%;max-width:1440px;margin:0 auto;padding:34px clamp(18px,3vw,42px) 60px;min-width:0}
+.dt-heading-row,.dt-activity-heading,.dt-progress-copy,.dt-focus-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.dt-heading-row h1{font:800 clamp(29px,3vw,38px) "Manrope",sans-serif;letter-spacing:-.045em;margin:10px 0 5px}
+.dt-subtitle,.dt-activity-heading p,.dt-focus-head p{margin:0;color:var(--dt-muted);font-size:13px}
+.dt-quote{max-width:340px;display:flex;gap:9px;align-items:flex-start;padding:14px 17px;border-left:3px solid var(--dt-purple);border-radius:0 12px 12px 0;background:#f2f0ff;color:#625e91;font-size:11px;line-height:1.65}
+.dt-quote i{font-size:17px;color:var(--dt-purple)}
+.dt-panel{background:#fff;border:1px solid #edf0f6;border-radius:16px;box-shadow:0 8px 26px rgba(36,53,105,.035)}
+.dt-datebar{margin-top:26px;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.dt-date-controls,.dt-date-actions{display:flex;align-items:center;gap:10px}
+.dt-icon-btn{width:36px;height:36px;padding:0;display:grid;place-items:center}
+.dt-date-display{min-width:160px;text-align:center}.dt-date-display strong,.dt-date-display small{display:block}.dt-date-display strong{font:800 15px "Manrope"}.dt-date-display small{margin-top:3px;color:var(--dt-muted);font-size:10px}
+.dt-calendar-btn{cursor:pointer}.dt-calendar-btn i{margin-right:5px}
+.dt-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.dt-stat{padding:17px;display:flex;align-items:center;gap:13px;min-height:91px}
+.dt-stat-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;font-size:18px;flex:0 0 auto}
+.icon-blue{color:#3157d5;background:#edf1ff}.icon-green{color:#28a878;background:#e9f8f1}.icon-orange{color:#df9148;background:#fff3e8}.icon-purple{color:#8175db;background:#f0edff}
+.dt-stat small{display:block;color:var(--dt-muted);font-size:11px}.dt-stat strong{display:block;margin-top:4px;font:800 23px "Manrope"}
+.dt-progress-panel{margin-top:16px;padding:21px 23px}
+.dt-progress-copy{align-items:center}.dt-progress-copy h2,.dt-focus-head h2,.dt-activity-heading h2{font:800 19px "Manrope";margin:5px 0}.dt-progress-copy p{margin:0;color:var(--dt-muted);font-size:11px}.dt-percent{font:800 27px "Manrope";color:var(--dt-primary)}
+.dt-progress-track{height:10px;margin-top:17px;background:#edf0f8;border-radius:20px;overflow:hidden}.dt-progress-track .progress-bar{background:linear-gradient(90deg,var(--dt-primary),var(--dt-purple));border-radius:20px;transition:width .35s}
+.dt-progress-foot{display:flex;justify-content:space-between;margin-top:9px;color:#929aaa;font-size:10px}
+.dt-focus-panel{margin-top:23px;padding:20px;border-radius:17px;background:linear-gradient(115deg,#293f91,#5369d7 68%,#8175db);color:#fff;box-shadow:0 13px 30px rgba(49,87,213,.14)}
+.dt-focus-head{align-items:center}.dt-focus-head .dt-section-kicker{color:#cbd4ff}.dt-focus-head h2{color:#fff}.dt-focus-head h2 i{color:#ffda87;font-size:17px}.dt-focus-head p{color:#e0e5ff;font-size:11px}.dt-focus-count{padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.14);font-size:10px;white-space:nowrap}
+.dt-focus-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}
+.dt-focus-item{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.1);min-width:0}
+.dt-focus-item .dt-focus-symbol{width:32px;height:32px;flex:0 0 auto;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.16)}
+.dt-focus-item strong,.dt-focus-item small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dt-focus-item strong{font-size:11px}.dt-focus-item small{margin-top:3px;color:#dce2ff;font-size:9px}
+.dt-focus-empty{font-size:11px;color:#e1e6ff;padding:9px 0}
+.dt-activities-section{margin-top:29px}.dt-activity-heading{align-items:flex-end;margin-bottom:16px}.dt-filters{display:flex;gap:8px}.dt-filters select{min-width:145px;border-color:#e6e9f2;border-radius:9px;font-size:11px}
+.dt-period{margin:20px 0 11px;display:flex;align-items:center;gap:10px;color:#667087;font:800 12px "Manrope"}.dt-period:after{content:"";height:1px;flex:1;background:#e6e9f1}.dt-period small{font:600 10px "DM Sans";color:#9aa2b1}
+.dt-timeline{display:grid;gap:10px}.dt-activity{position:relative;display:grid;grid-template-columns:82px 1fr auto;gap:14px;align-items:center;padding:15px 16px;background:#fff;border:1px solid #edf0f6;border-radius:14px;box-shadow:0 5px 18px rgba(36,53,105,.025);transition:.2s}
+.dt-activity:hover{border-color:#dce3ff;box-shadow:0 9px 25px rgba(36,53,105,.07)}
+.dt-activity.is-completed{background:#fbfefc}.dt-activity.is-skipped,.dt-activity.is-missed{opacity:.82}
+.dt-time{font:800 11px "Manrope";color:#69748b}.dt-time small{display:block;margin-top:4px;font:500 9px "DM Sans";color:#a0a7b5}
+.dt-activity-main{min-width:0}.dt-activity-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dt-activity-title strong{font:800 13px "Manrope"}.dt-activity-desc{margin:5px 0 0;color:var(--dt-muted);font-size:10px;line-height:1.5}
+.dt-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px}.dt-chip{padding:4px 7px;border-radius:6px;background:#f3f5fa;color:#737d90;font-size:9px}.dt-priority-high{background:#fff0ec;color:#d66c52}.dt-priority-medium{background:#fff6e8;color:#c68a38}.dt-priority-low{background:#eef8f2;color:#39966c}
+.dt-status{padding:5px 8px;border-radius:7px;font-size:9px;font-weight:800;text-transform:capitalize}.status-pending{color:#788296;background:#f0f2f6}.status-completed{color:#25865e;background:#e7f7ef}.status-skipped{color:#8865c2;background:#f1ecfb}.status-missed{color:#c45e5e;background:#fff0f0}
+.dt-actions{display:flex;align-items:center;gap:6px}.dt-actions .btn{font-size:10px;padding:7px 9px;white-space:nowrap}.dt-actions .btn i{margin-right:3px}
+.dt-flexible{border-left:3px solid var(--dt-purple)}
+.dt-empty,.dt-loading{padding:32px 20px;text-align:center;color:#929aaa;background:#fff;border:1px dashed #dfe4ef;border-radius:14px;font-size:12px}.dt-empty i{display:block;font-size:25px;color:#9aa6c5;margin-bottom:9px}.dt-loading .spinner-border{margin-right:7px}
+.dt-skeleton{height:54px;border-radius:11px;background:rgba(255,255,255,.12)}
+.dt-toast-region{position:fixed;right:22px;bottom:22px;z-index:1080;display:grid;gap:8px}.dt-toast{padding:12px 16px;border-radius:11px;background:#202b45;color:#fff;box-shadow:0 10px 30px #202b4530;font-size:12px}.dt-toast.error{background:#a84444}
+.dt-modal{border:0;border-radius:16px}.dt-modal .modal-header{border-bottom:1px solid #eff1f6}.dt-modal .modal-title{font:800 17px "Manrope"}
+.dt-mobile-top{display:none}
+@media(max-width:1100px){.dt-shell{grid-template-columns:215px 1fr}.dt-focus-list{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:850px){.dt-shell{display:block}.dt-sidebar{display:none;position:absolute;z-index:1050;top:72px;left:0;width:260px;min-height:calc(100vh - 72px);box-shadow:15px 20px 40px #202b4520}.dt-sidebar.open{display:flex}.dt-mobile-top{display:flex;align-items:center;gap:12px;margin-bottom:20px;font-weight:800}.dt-main{padding-top:20px}.dt-quote{display:none}}
+@media(max-width:650px){.dt-summary-grid{grid-template-columns:repeat(2,1fr);gap:9px}.dt-stat{padding:12px;min-height:78px}.dt-stat-icon{width:36px;height:36px}.dt-stat strong{font-size:20px}.dt-datebar{align-items:flex-start;flex-direction:column}.dt-date-actions{width:100%;justify-content:flex-end}.dt-activity-heading{align-items:flex-start;flex-direction:column}.dt-filters{width:100%}.dt-filters select{flex:1;min-width:0}.dt-activity{grid-template-columns:58px 1fr;gap:10px}.dt-actions{grid-column:2;justify-content:flex-start;flex-wrap:wrap}.dt-focus-list{grid-template-columns:1fr}.dt-progress-panel{padding:17px}.dt-progress-foot{gap:8px;flex-wrap:wrap}.dt-focus-panel{padding:16px}}
+@media(max-width:420px){.dt-main{padding-left:13px;padding-right:13px}.dt-date-display{min-width:130px}.dt-date-actions .btn{font-size:10px}.dt-actions .btn{font-size:9px}.dt-activity{padding:12px}}

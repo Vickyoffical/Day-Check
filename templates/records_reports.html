@@ -1,0 +1,230 @@
+{# Day-Check Records & Reports
+   Integration contract:
+   - Supply current_user (or adapt the username expression below).
+   - API routes are documented in the accompanying README.
+   - Navigation endpoint names below are examples; adjust to your Flask blueprint.
+#}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Review your Day-Check activity history and progress reports.">
+  <title>Records &amp; Reports | Day-Check</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/records_reports.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+</head>
+<body class="records-page">
+  <header class="rr-header">
+    <div class="rr-header-inner">
+      <a class="brand rr-brand" href="{{ url_for('dashboard') }}" aria-label="Day-Check dashboard">
+        <span class="brand-mark"><i class="bi bi-check2-all"></i></span>
+        <span class="brand-copy"><strong>Day-Check</strong><small>ROUTINE TRACKER</small></span>
+      </a>
+
+      <div class="rr-quote" aria-live="polite">
+        <i class="bi bi-quote"></i>
+        <span id="motivationalQuote">Small steps every day lead to remarkable change.</span>
+      </div>
+
+      <div class="rr-user-area">
+        <button class="rr-icon-btn" type="button" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
+          <i class="bi bi-moon-stars"></i>
+        </button>
+        <a class="rr-user" href="{{ url_for('profile') }}">          
+          <span class="user-avatar"><i class="bi bi-person"></i></span>
+          <span class="user-name">{{ username|default('User', true)|e }}</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="rr-shell">
+    <aside class="rr-sidebar" id="rrSidebar">
+      <div class="rr-sidebar-heading">WORKSPACE</div>
+      <nav class="rr-side-nav" aria-label="Main navigation">
+        <a href="{{ url_for('dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Progress Dashboard</span></a>
+        <a href="{{ url_for('daily_tracker') }}"><i class="bi bi-calendar-check"></i><span>Daily Tracker</span></a>
+        <a href="{{ url_for('routine_management') }}"><i class="bi bi-list-check"></i><span>Routine Management</span></a>
+        <a class="active" href="{{ url_for('records_reports') }}" aria-current="page"><i class="bi bi-clock-history"></i><span>Records &amp; Reports</span></a>
+        <a href="{{ url_for('settings')}}"><i class="bi bi-gear"></i><span>Setting</span></a>
+        <a href="{{ url_for('profile') }}"><i class="bi bi-person-circle"></i><span>Profile</span></a>
+      </nav>
+      <div class="rr-sidebar-tip">
+        <span class="rr-tip-icon"><i class="bi bi-lightbulb"></i></span>
+        <strong>Progress takes practice</strong>
+        <small>Look back to see how far you've come.</small>
+      </div>
+    </aside>
+
+    <main class="rr-main">
+      <div class="rr-mobile-bar">
+        <button class="btn btn-outline-custom btn-sm" id="sidebarToggle" type="button" aria-controls="rrSidebar" aria-expanded="false">
+          <i class="bi bi-list"></i> Menu
+        </button>
+        <span>Records &amp; Reports</span>
+      </div>
+
+      <section class="rr-page-heading">
+        <div>
+          <span class="eyebrow"><span class="eyebrow-dot"></span> YOUR JOURNEY, IN REVIEW</span>
+          <h1>Records <span>&amp; Reports</span></h1>
+          <p>Review your activities, understand your consistency, and track your growth over time.</p>
+        </div>
+        <div class="rr-heading-date"><i class="bi bi-calendar3"></i><span id="todayLabel">Activity overview</span></div>
+      </section>
+
+      <section class="rr-section" aria-labelledby="historyHeading">
+        <div class="rr-section-heading">
+          <div>
+            <span class="rr-kicker">SECTION A</span>
+            <h2 id="historyHeading">Activity History</h2>
+            <p>Your historical routine activity, all in one place.</p>
+          </div>
+          <button class="btn btn-outline-custom btn-sm" id="refreshHistory" type="button"><i class="bi bi-arrow-clockwise me-1"></i> Refresh</button>
+        </div>
+
+        <div class="rr-summary-grid" id="historySummary" aria-live="polite">
+          <article class="rr-stat-card"><span class="rr-stat-icon blue"><i class="bi bi-collection"></i></span><div><small>Total Activities</small><strong data-summary="total">—</strong><p>Records in your history</p></div></article>
+          <article class="rr-stat-card"><span class="rr-stat-icon green"><i class="bi bi-check2-circle"></i></span><div><small>Completed</small><strong data-summary="completed">—</strong><p>Activities finished</p></div></article>
+          <article class="rr-stat-card"><span class="rr-stat-icon orange"><i class="bi bi-skip-forward-circle"></i></span><div><small>Skipped</small><strong data-summary="skipped">—</strong><p>Activities skipped</p></div></article>
+          <article class="rr-stat-card"><span class="rr-stat-icon pink"><i class="bi bi-calendar-x"></i></span><div><small>Missed</small><strong data-summary="missed">—</strong><p>Activities not completed</p></div></article>
+          <article class="rr-stat-card"><span class="rr-stat-icon purple"><i class="bi bi-graph-up-arrow"></i></span><div><small>Completion Rate</small><strong data-summary="completion_rate">—</strong><p>Completed of all records</p></div></article>
+        </div>
+
+        <div class="rr-panel rr-filter-panel">
+          <div class="rr-panel-title"><div><h3><i class="bi bi-funnel"></i> Find activity records</h3><p>Search and narrow down your history.</p></div><button class="rr-text-btn" id="clearFilters" type="button">Clear filters <i class="bi bi-arrow-counterclockwise"></i></button></div>
+          <div class="row g-3">
+            <div class="col-12 col-lg-4">
+              <label class="form-label" for="historySearch">Search activity</label>
+              <div class="rr-input-icon"><i class="bi bi-search"></i><input class="form-control" id="historySearch" type="search" placeholder="Search by routine or activity name"></div>
+            </div>
+            <div class="col-6 col-lg-2">
+              <label class="form-label" for="datePreset">Date range</label>
+              <select class="form-select" id="datePreset">
+                <option value="all">All dates</option><option value="today">Today</option><option value="yesterday">Yesterday</option>
+                <option value="last7">Last 7 days</option><option value="last30">Last 30 days</option>
+                <option value="thisMonth">This month</option><option value="lastMonth">Last month</option><option value="custom">Custom range</option>
+              </select>
+            </div>
+            <div class="col-6 col-lg-2">
+              <label class="form-label" for="statusFilter">Status</label>
+              <select class="form-select" id="statusFilter"><option value="">All statuses</option><option>Completed</option><option>Skipped</option><option>Pending</option><option>Missed</option></select>
+            </div>
+            <div class="col-12 col-lg-2">
+              <label class="form-label" for="categoryFilter">Category</label>
+              <select class="form-select" id="categoryFilter">
+                <option value="">All categories</option><option>Health &amp; Fitness</option><option>Education &amp; Learning</option>
+                <option>Personal Development</option><option>Work &amp; Productivity</option><option>Daily Activities</option>
+                <option>Hobbies &amp; Creativity</option><option>Other</option>
+              </select>
+            </div>
+            <div class="col-12 col-lg-2">
+              <label class="form-label" for="sortFilter">Sort by</label>
+              <select class="form-select" id="sortFilter"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Activity name (A–Z)</option><option value="completion">Completion time</option></select>
+            </div>
+            <div class="col-12 rr-custom-dates" id="customHistoryDates" hidden>
+              <div class="row g-3 align-items-end">
+                <div class="col-6 col-md-3"><label class="form-label" for="historyStart">Start date</label><input class="form-control" type="date" id="historyStart"></div>
+                <div class="col-6 col-md-3"><label class="form-label" for="historyEnd">End date</label><input class="form-control" type="date" id="historyEnd"></div>
+                <div class="col-12 col-md-auto"><button class="btn btn-primary-custom" id="applyHistoryDates" type="button">Apply dates</button></div>
+              </div>
+            </div>
+          </div>
+          <div class="rr-filter-note" id="historyFilterMessage" role="status"></div>
+        </div>
+
+        <div class="rr-panel rr-table-panel">
+          <div class="rr-panel-title rr-table-title">
+            <div><h3>Activity History</h3><p id="historyCount">Loading your records…</p></div>
+            <span class="rr-live-label"><i class="bi bi-circle-fill"></i> Personal records</span>
+          </div>
+          <div class="table-responsive rr-table-wrap">
+            <table class="table rr-table align-middle mb-0">
+              <thead><tr><th>Date</th><th>Activity Name</th><th>Category</th><th>Scheduled</th><th>Completed</th><th>Status</th><th>Priority</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+              <tbody id="historyTableBody"><tr><td colspan="8" class="rr-loading"><span class="spinner-border spinner-border-sm me-2"></span>Loading activity history…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="rr-table-footer"><span id="paginationInfo">—</span><nav aria-label="Activity history pages"><ul class="pagination pagination-sm mb-0" id="historyPagination"></ul></nav></div>
+        </div>
+      </section>
+
+      <section class="rr-section rr-reports-section" aria-labelledby="reportsHeading">
+        <div class="rr-section-heading">
+          <div><span class="rr-kicker">SECTION B</span><h2 id="reportsHeading">Progress Reports</h2><p>Understand your productivity patterns and see how consistently you follow your routines.</p></div>
+        </div>
+
+        <div class="rr-panel rr-period-panel">
+          <div class="rr-panel-title"><div><h3><i class="bi bi-calendar-range"></i> Reporting period</h3><p>Choose the timeframe for your progress insights.</p></div><span class="rr-period-caption" id="periodCaption">Select a period</span></div>
+          <div class="rr-period-controls">
+            <div class="rr-period-tabs" role="group" aria-label="Report period">
+              <button type="button" class="active" data-period="daily">Daily</button><button type="button" data-period="weekly">Weekly</button><button type="button" data-period="monthly">Monthly</button><button type="button" data-period="custom">Custom</button>
+            </div>
+            <div class="rr-date-fields" id="reportCustomDates" hidden>
+              <label><span>Start date</span><input type="date" class="form-control form-control-sm" id="reportStart"></label>
+              <label><span>End date</span><input type="date" class="form-control form-control-sm" id="reportEnd"></label>
+              <button class="btn btn-primary-custom btn-sm" id="applyReportDates" type="button">Apply</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rr-report-stats" id="reportStats" aria-live="polite">
+          <article class="rr-report-stat"><small>Scheduled activities</small><strong data-stat="total">—</strong><span><i class="bi bi-calendar2-check"></i> In selected period</span></article>
+          <article class="rr-report-stat"><small>Completed</small><strong data-stat="completed">—</strong><span><i class="bi bi-check-circle"></i> Finished activities</span></article>
+          <article class="rr-report-stat"><small>Skipped</small><strong data-stat="skipped">—</strong><span><i class="bi bi-skip-forward"></i> Skipped activities</span></article>
+          <article class="rr-report-stat"><small>Missed</small><strong data-stat="missed">—</strong><span><i class="bi bi-calendar-x"></i> Missed activities</span></article>
+          <article class="rr-report-stat"><small>Completion</small><strong data-stat="completion_rate">—</strong><span><i class="bi bi-percent"></i> Of scheduled activities</span></article>
+          <article class="rr-report-stat"><small>Avg. daily completion</small><strong data-stat="average_daily_completion_rate">—</strong><span><i class="bi bi-activity"></i> Average per active day</span></article>
+          <article class="rr-report-stat"><small>Best performing day</small><strong class="rr-stat-long" data-stat="best_day">—</strong><span><i class="bi bi-award"></i> Highest completion rate</span></article>
+          <article class="rr-report-stat"><small>Current streak</small><strong data-stat="current_streak">—</strong><span><i class="bi bi-fire"></i> Consecutive days</span></article>
+          <article class="rr-report-stat"><small>Longest streak</small><strong data-stat="longest_streak">—</strong><span><i class="bi bi-trophy"></i> Personal best</span></article>
+        </div>
+
+        <div class="rr-chart-grid">
+          <article class="rr-panel rr-chart-card rr-chart-wide"><div class="rr-chart-heading"><div><h3>Daily Completion Trend</h3><p>Completion percentage by activity date</p></div><span class="rr-chart-icon"><i class="bi bi-graph-up"></i></span></div><div class="rr-chart-area"><canvas id="completionTrendChart" aria-label="Daily completion trend chart"></canvas><div class="rr-chart-empty" hidden>No progress data available for this period.</div></div></article>
+          <article class="rr-panel rr-chart-card"><div class="rr-chart-heading"><div><h3>Activity Status</h3><p>How your activities are distributed</p></div><span class="rr-chart-icon purple"><i class="bi bi-pie-chart"></i></span></div><div class="rr-chart-area rr-doughnut-area"><canvas id="statusDistributionChart" aria-label="Activity status distribution chart"></canvas><div class="rr-chart-empty" hidden>No progress data available for this period.</div></div></article>
+          <article class="rr-panel rr-chart-card"><div class="rr-chart-heading"><div><h3>Category-wise Summary</h3><p>Activities grouped by category</p></div><span class="rr-chart-icon green"><i class="bi bi-bar-chart"></i></span></div><div class="rr-chart-area"><canvas id="categorySummaryChart" aria-label="Category activity summary chart"></canvas><div class="rr-chart-empty" hidden>No category data available for this period.</div></div></article>
+          <article class="rr-panel rr-chart-card rr-chart-wide"><div class="rr-chart-heading"><div><h3>Weekly / Monthly Progress</h3><p>Completion trend grouped across the selected period</p></div><span class="rr-chart-icon orange"><i class="bi bi-calendar-week"></i></span></div><div class="rr-chart-area"><canvas id="groupedProgressChart" aria-label="Grouped progress chart"></canvas><div class="rr-chart-empty" hidden>No grouped progress data available.</div></div></article>
+        </div>
+
+        <div class="rr-panel rr-export-panel">
+          <div class="rr-export-copy"><span class="rr-export-icon"><i class="bi bi-file-earmark-bar-graph"></i></span><div><h3>Generate Report</h3><p>Export a clear record of your activities and progress for a selected timeframe.</p></div></div>
+          <div class="rr-export-controls">
+            <label>Report type<select class="form-select" id="exportType"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="custom">Custom</option></select></label>
+            <label>Format<select class="form-select" id="exportFormat"><option value="pdf">PDF</option><option value="csv">CSV</option></select></label>
+            <label class="rr-export-date" id="exportStartWrap" hidden>Start date<input type="date" class="form-control" id="exportStart"></label>
+            <label class="rr-export-date" id="exportEndWrap" hidden>End date<input type="date" class="form-control" id="exportEnd"></label>
+            <button class="btn btn-primary-custom" id="generateReport" type="button"><i class="bi bi-download me-1"></i> Generate Report</button>
+          </div>
+          <div class="rr-export-message" id="exportMessage" role="status"></div>
+          <small class="rr-export-footnote"><i class="bi bi-shield-check"></i> Reports are generated from your saved activity records.</small>
+        </div>
+      </section>
+
+      <footer class="rr-footer">© {{ current_year }} Day-Check · Every day, one step closer to growth and self-improvement.</footer>
+    </main>
+  </div>
+
+  <div class="modal fade" id="activityDetailsModal" tabindex="-1" aria-labelledby="activityDetailsTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content rr-modal">
+      <div class="modal-header"><div><span class="rr-kicker">HISTORICAL RECORD</span><h2 class="modal-title" id="activityDetailsTitle">Activity details</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body"><div id="activityDetailsContent"><div class="rr-loading">Loading record details…</div></div></div>
+      <div class="modal-footer"><span class="rr-readonly"><i class="bi bi-lock"></i> Read-only historical record</span><button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Close</button></div>
+    </div></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/records_reports.js') }}"></script>
+</body>
+</html>
