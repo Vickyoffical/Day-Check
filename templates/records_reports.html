@@ -24,64 +24,169 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
 
 </head>
-<body class="records-page">
-  <header class="rr-header">
-    <div class="rr-header-inner">
-      <a class="brand rr-brand" href="{{ url_for('dashboard') }}" aria-label="Day-Check dashboard">
-        <span class="brand-mark"><i class="bi bi-check2-all"></i></span>
-        <span class="brand-copy"><strong>Day-Check</strong><small>ROUTINE TRACKER</small></span>
+
+<body class="dashboard-page">
+
+  <header class="dashboard-header">
+
+    <div class="container-fluid dashboard-header-inner">
+
+      <a class="brand dashboard-brand" 
+        href="{{ url_for('dashboard') }}"
+        aria-label="Day-Check dashboard">
+
+        <span class="brand-mark">
+          <i class="bi bi-check2"></i>
+        </span>
+
+        <span class="brand-copy">
+          <strong>Day-Check</strong>
+          <small>ROUTINE TRACKER</small>
+        </span>
+
       </a>
 
-      <div class="rr-quote" aria-live="polite">
+      <div class="header-quote d-none d-lg-flex" aria-live="polite">
+
         <i class="bi bi-quote"></i>
         <span id="motivationalQuote">Small steps every day lead to remarkable change.</span>
+
       </div>
 
-      <div class="rr-user-area">
-        <button class="rr-icon-btn" type="button" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
-          <i class="bi bi-moon-stars"></i>
+      <div class="header-user-actions">
+
+        <button 
+          class="icon-button theme-toggle" 
+          id="themeToggle"
+          type="button" 
+          aria-label="Toggle theme" 
+          title="Toggle theme">
+
+          <i class="bi bi-moon-stars"
+              id="themeIcon"></i>
+
         </button>
-        <a class="rr-user" href="{{ url_for('profile') }}">          
-          <span class="user-avatar"><i class="bi bi-person"></i></span>
-          <span class="user-name">{{ username|default('User', true)|e }}</span>
-        </a>
+
+        <div>
+
+          <a class="user-chip" href="{{ url_for('profile') }}">
+
+            <span class="user-avatar">
+              <i class="bi bi-person"></i>
+            </span>
+            
+            <span class="user-name">
+              {{ username|default('User', true)|e }}
+            </span>
+          
+          </a>
+
+        </div>
+
+        <button
+          class="icon-button sidebar-toggle d-lg-none"
+          id="sidebarToggle"
+          type="button"
+          aria-label="Open navigation"
+          aria-controls="dashboardSidebar"
+          aria-expanded="false">
+          
+          <i class="bi bi-list"></i>
+        
+        </button>
+      
       </div>
+    
     </div>
+  
   </header>
 
-  <div class="rr-shell">
-    <aside class="rr-sidebar" id="rrSidebar">
-      <div class="rr-sidebar-heading">WORKSPACE</div>
-      <nav class="rr-side-nav" aria-label="Main navigation">
-        <a href="{{ url_for('dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Progress Dashboard</span></a>
-        <a href="{{ url_for('daily_tracker') }}"><i class="bi bi-calendar-check"></i><span>Daily Tracker</span></a>
-        <a href="{{ url_for('routine_management') }}"><i class="bi bi-list-check"></i><span>Routine Management</span></a>
-        <a class="active" href="{{ url_for('records_reports') }}" aria-current="page"><i class="bi bi-clock-history"></i><span>Records &amp; Reports</span></a>
-        <a href="{{ url_for('settings')}}"><i class="bi bi-gear"></i><span>Setting</span></a>
-        <a href="{{ url_for('profile') }}"><i class="bi bi-person-circle"></i><span>Profile</span></a>
+  <div class="dashboard-shell">
+
+    <aside class="dashboard-sidebar" id="dashboardSidebar">
+
+      <div class="sidebar-label">WORKSPACE</div>
+
+      <nav class="sidebar-nav" aria-label="Main navigation">
+
+        <a class="sidebar-link" href="{{ url_for('dashboard') }}">
+          <i class="bi bi-grid-1x2"></i>
+          <span>Progress Dashboard</span>
+        </a>
+
+        <a class="sidebar-link" href="{{ url_for('daily_tracker') }}">
+          <i class="bi bi-calendar-check"></i>
+          <span>Daily Tracker</span>
+        </a>
+
+        <a class="sidebar-link" href="{{ url_for('routine_management') }}">
+          <i class="bi bi-arrow-repeat"></i>
+          <span>Routine Management</span>
+        </a>
+
+        <a class="sidebar-link active" href="{{ url_for('records_reports') }}" aria-current="page">
+          <i class="bi bi-bar-chart-line"></i>
+          <span>Records &amp; Reports</span>
+        </a>
+
+        <a class="sidebar-link" href="{{ url_for('settings')}}">
+          <i class="bi bi-sliders"></i>
+          <span>Setting</span>
+        </a>
+
+        <a class="sidebar-link" href="{{ url_for('profile') }}">
+          <i class="bi bi-person"></i>
+          <span>Profile</span>
+        </a>
+
       </nav>
-      <div class="rr-sidebar-tip">
-        <span class="rr-tip-icon"><i class="bi bi-lightbulb"></i></span>
+
+      <div class="sidebar-tip">
+
+        <div class="sidebar-footer-icon">
+          <i class="bi bi-stars"></i>
+        </div>
+
         <strong>Progress takes practice</strong>
-        <small>Look back to see how far you've come.</small>
+        <p>Look back to see how far you've come.</p>
+
       </div>
+
     </aside>
 
-    <main class="rr-main">
-      <div class="rr-mobile-bar">
-        <button class="btn btn-outline-custom btn-sm" id="sidebarToggle" type="button" aria-controls="rrSidebar" aria-expanded="false">
-          <i class="bi bi-list"></i> Menu
-        </button>
-        <span>Records &amp; Reports</span>
-      </div>
+    <button
+      class="sidebar-scrim"
+      id="sidebarScrim"
+      type="button"
+      aria-label="Close navigation">
+    </button>
 
-      <section class="rr-page-heading">
+
+    <main class="dashboard-main">
+
+      <section class="welcome-section">
+
         <div>
-          <span class="eyebrow"><span class="eyebrow-dot"></span> YOUR JOURNEY, IN REVIEW</span>
-          <h1>Records <span>&amp; Reports</span></h1>
-          <p>Review your activities, understand your consistency, and track your growth over time.</p>
+
+          <span class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            YOUR JOURNEY, IN REVIEW
+          </span>
+
+          <h1>Records 
+            <span>&amp; Reports</span>
+          </h1>
+
+          <p>
+            Review your activities, 
+            understand your consistency, 
+            and track your growth over time.
+          </p>
+
         </div>
+
         <div class="rr-heading-date"><i class="bi bi-calendar3"></i><span id="todayLabel">Activity overview</span></div>
+        
       </section>
 
       <section class="rr-section" aria-labelledby="historyHeading">
