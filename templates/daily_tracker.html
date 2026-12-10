@@ -182,43 +182,43 @@
 
             <section class="dt-datebar dt-panel" aria-label="Choose a date">
                 <div class="dt-date-controls">
-                    <button class="btn btn-outline-custom dt-icon-btn" id="dtPrev" aria-label="Previous day">
+                    <!--<button class="btn btn-outline-custom dt-icon-btn" id="dtPrev" aria-label="Previous day">
                         <i class="bi bi-chevron-left"></i>
-                    </button>
+                    </button>-->
                     <div class="dt-date-display">
-                        <strong id="dtDateLabel">Today</strong>
+                        <strong id="dtDateLabel">{{ date }}</strong>
                         <small id="dtDateSub"></small>
                     </div>
-                    <button class="btn btn-outline-custom dt-icon-btn" id="dtNext" aria-label="Next day">
+                    <!--<button class="btn btn-outline-custom dt-icon-btn" id="dtNext" aria-label="Next day">
                         <i class="bi bi-chevron-right"></i>
-                    </button>
+                    </button>-->
                 </div>
-                <div class="dt-date-actions">
+                <!--<div class="dt-date-actions">
                     <button class="btn btn-outline-custom btn-sm" id="dtToday">Today</button>
                     <label class="dt-calendar-btn btn btn-primary-custom btn-sm" for="dtDate">
                         <i class="bi bi-calendar3"></i> Choose date
                     </label>
                     <input type="date" id="dtDate" class="visually-hidden" aria-label="Choose date">
-                </div>
+                </div>-->
             </section>
 
             <section class="dt-summary-grid" aria-label="Daily progress">
                 <article class="dt-stat dt-panel">
                     <span class="dt-stat-icon icon-blue"><i class="bi bi-calendar2-week"></i></span>
-                    <div><small>Scheduled</small><strong id="dtTotal">—</strong></div>
+                    <div><small>Scheduled</small><strong id="dtTotal">{{ scheduled | default(0) }}</strong></div>
                 </article>
                 <article class="dt-stat dt-panel">
                     <span class="dt-stat-icon icon-green"><i class="bi bi-check2-circle"></i></span>
-                    <div><small>Completed</small><strong id="dtCompleted">—</strong></div>
+                    <div><small>Completed</small><strong id="dtCompleted">{{ completed | default(0)}}</strong></div>
                 </article>
                 <article class="dt-stat dt-panel">
                     <span class="dt-stat-icon icon-orange"><i class="bi bi-hourglass-split"></i></span>
-                    <div><small>Pending</small><strong id="dtPending">—</strong></div>
+                    <div><small>Pending</small><strong id="dtPending">{{ pending | default(0)}}</strong></div>
                 </article>
-                <article class="dt-stat dt-panel">
+                <!--<article class="dt-stat dt-panel">
                     <span class="dt-stat-icon icon-purple"><i class="bi bi-skip-forward-circle"></i></span>
                     <div><small>Skipped</small><strong id="dtSkipped">—</strong></div>
-                </article>
+                </article>-->
             </section>
 
             <section class="dt-progress-panel dt-panel">

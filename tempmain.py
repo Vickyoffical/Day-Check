@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, flash, session
 import mysql.connector
-from datetime import date
+from datetime import date, datetime
+import datetime
 
 app:Flask = Flask(__name__)
 app.secret_key = "my_secret_key"
@@ -260,7 +261,23 @@ def routine_management_delete():
 
 @app.route("/daily_tracker")
 def daily_tracker():
-    return render_template("daily_tracker.html")
+    try:
+        conn = get_db_connection()
+        crsr = conn.cursor()
+
+        query = '''Select count(*) from routines Where schedule_Type="Every_Day"'''
+        crsr.execute(query)
+        dbscheduled = crsr.fetchone()[0] 
+        dbcompleted = 1
+        dbpending = int(dbscheduled) - int(dbcompleted)
+        print("Scheduled",dbscheduled)
+        print("Completed",dbcompleted)
+        print("Pending",dbpending)
+        datenow = datetime.datetime.now()
+        today = datenow.strftime("%d-%B-%Y")
+        return render_template("daily_tracker.html",date=today, scheduled=dbscheduled, completed=dbcompleted, pending=dbpending)        
+    except Exception as e:
+        print(e)
 
 @app.route("/records_reports")
 def records_reports():

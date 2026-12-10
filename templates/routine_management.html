@@ -203,7 +203,7 @@
         </article>
         <article class="summary-card">
           <div class="summary-icon icon-green"><i class="bi bi-play-circle"></i></div>
-          <div><span class="summary-label">Active Routines</span><strong>{{ active_routines|default(0) }}</strong><small>Ready for your daily tracker</small></div>
+          <div><span class="summary-label">Active Routines</span><strong>{{ active_routines|default(routines|length if routines is defined else 0) }}</strong><small>Ready for your daily tracker</small></div>
         </article>
         <article class="summary-card">
           <div class="summary-icon icon-purple"><i class="bi bi-calendar2-check"></i></div>
