@@ -68,16 +68,20 @@
 
                 </button>
                 
-                <div class="user-chip">
-
-                    <span class="user-avatar">
-                        <i class="bi bi-person"></i>
-                    </span>
-
-                    <span class="user-name">
-                        {{ username|default('User', true)|e }}
-                    </span>
-
+                <div>
+                    
+                    <a class="user-chip" href="{{ url_for('profile') }}">
+                        
+                        <span class="user-avatar">
+                            <i class="bi bi-person"></i>
+                        </span>
+                        
+                        <span class="user-name">
+                            {{ username|default('User', true)|e }}
+                        </span>
+                    
+                    </a>
+                
                 </div>
 
                 <button

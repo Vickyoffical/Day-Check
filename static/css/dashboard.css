@@ -2,7 +2,7 @@
 :root {
   --dash-bg: #f7f8fc;
   --dash-panel: #fff;
-  --dash-text: #202b45;
+  --dash-text: #202b45; 
   --dash-muted: #737b8c;
   --dash-line: #e9ecf4;
   --dash-shadow: 0 12px 35px rgba(36, 53, 105, .055);

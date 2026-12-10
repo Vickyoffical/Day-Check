@@ -131,7 +131,7 @@
         </a>
 
         <a href="{{ url_for('profile') }}" class="sidebar-link">
-          <i class="bi bi-person-circle"></i><span>Profile</span>
+          <i class="bi bi-person"></i><span>Profile</span>
         </a>
       </nav>
 
@@ -370,9 +370,12 @@
                 <label for="scheduleType" class="form-label">Schedule Type <span class="required">*</span></label>
                 <select class="form-select" id="scheduleType" name="schedule_type" required>
                   <option value="">Choose a schedule</option>
-                  <option value="Every_Day">Every Day</option><option value="specific_days">Specific Days</option>
-                  <option value="weekdays">Weekdays</option><option value="weekends">Weekends</option>
+                  <option value="Every_Day">Every Day</option>
+                  <option value="Specific_Days">Specific Days</option>
+                  <option value="Weekdays">Weekdays</option>
+                  <option value="weekends">Weekends</option>
                   <option value="custom_schedule">Custom Schedule</option>
+                  <option value="One_Time">One-Time</option>
                 </select>
                 <div class="invalid-feedback">Please select a schedule type.</div>
               </div>
@@ -402,7 +405,7 @@
               <div class="col-md-6">
                 <label for="routinePriority" class="form-label">Priority <span class="required">*</span></label>
                 <select class="form-select" id="routinePriority" name="priority" required>
-                  <option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option>
+                  <option value="Low">Low</option><option value="Medium" selected>Medium</option><option value="High">High</option>
                 </select>
               </div>
             </div>
