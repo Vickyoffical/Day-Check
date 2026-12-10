@@ -268,14 +268,21 @@ def daily_tracker():
         query = '''Select count(*) from routines Where schedule_Type="Every_Day"'''
         crsr.execute(query)
         dbscheduled = crsr.fetchone()[0] 
-        dbcompleted = 1
+        dbcompleted = 2
         dbpending = int(dbscheduled) - int(dbcompleted)
+
+        dbpending = dbscheduled - dbcompleted
+        pr = (dbcompleted * 100 / dbscheduled) if dbscheduled > 0 else 0
+        prstr = f"{pr:.2f}%"
         print("Scheduled",dbscheduled)
         print("Completed",dbcompleted)
         print("Pending",dbpending)
+        print(prstr)
+
+        
         datenow = datetime.datetime.now()
         today = datenow.strftime("%d-%B-%Y")
-        return render_template("daily_tracker.html",date=today, scheduled=dbscheduled, completed=dbcompleted, pending=dbpending)        
+        return render_template("daily_tracker.html",date=today, scheduled=dbscheduled, completed=dbcompleted, pending=dbpending, percentage=prstr)        
     except Exception as e:
         print(e)
 

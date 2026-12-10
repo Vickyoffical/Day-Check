@@ -24,7 +24,7 @@ crsr = conn.cursor()
 query = '''Select count(*) from routines Where schedule_Type="Every_Day"'''
 crsr.execute(query)
 scheduled = crsr.fetchone()[0] 
-print("Scheduled",scheduled)
+print("Scheduled%",scheduled,"%")
 
 #file = pd.read_excel("C:/Users/ADMIN/Downloads/Day_Check_Sample_Routine_Data.xlsx")
 #data = file.astype(object).where(pd.notna(file), None)
