@@ -273,11 +273,9 @@ def daily_tracker():
 
         dbpending = dbscheduled - dbcompleted
         pr = (dbcompleted * 100 / dbscheduled) if dbscheduled > 0 else 0
-        prstr = f"{pr:.2f}%"
         print("Scheduled",dbscheduled)
         print("Completed",dbcompleted)
         print("Pending",dbpending)
-        print(prstr)
 
         
         datenow = datetime.datetime.now()
