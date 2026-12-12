@@ -263,11 +263,16 @@ def routine_management_delete():
 def daily_tracker():
     try:
         conn = get_db_connection()
-        crsr = conn.cursor()
+        crsr = conn.cursor(dictionary=True)
+        user_id = session.get("user_id")         
 
-        query = '''Select count(*) from routines Where schedule_Type="Every_Day"'''
+        query = '''Select count(*) from routines Where schedule_Type="Every_Day"'''                
         crsr.execute(query)
         dbscheduled = crsr.fetchone()[0] 
+        queryData =  '''Select routine_name, category, priority, schedule_Type, end_date from routines Where user_id = %s and schedule_Type = %s '''
+        crsr.execute(queryData,(user_id,"Every_Day"))
+        DatatoShow = crsr.fetchall()
+        print(DatatoShow)
         dbcompleted = 2
         dbpending = int(dbscheduled) - int(dbcompleted)
 
@@ -280,7 +285,7 @@ def daily_tracker():
         
         datenow = datetime.datetime.now()
         today = datenow.strftime("%d-%B-%Y")
-        return render_template("daily_tracker.html",date=today, scheduled=dbscheduled, completed=dbcompleted, pending=dbpending, percentage=round(pr, 2))
+        return render_template("daily_tracker.html",date=today, scheduled=dbscheduled, completed=dbcompleted, pending=dbpending, percentage=round(pr, 2), routinesData= DatatoShow)
     except Exception as e:
         print(e)
 

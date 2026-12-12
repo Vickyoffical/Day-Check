@@ -228,7 +228,7 @@
                         <h2>Your progress</h2>
                         <p id="dtProgressMessage">Every completed activity is a step forward.</p>
                     </div>
-                    <strong class="dt-percent" id="dtPercent">{{ percentage | default(0)}}</strong>
+                    <strong class="dt-percent" id="dtPercent">{{ percentage | default(0)}}%</strong>
                 </div>
                 <div class="progress dt-progress-track" role="progressbar" aria-label="Daily completion"
                      aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percentage}}">
@@ -276,6 +276,41 @@
                 </div>
                 <div id="dtActivityGroups">
                     <div class="dt-loading">
+                        <table class="routine-table">
+                            <thead>
+                                <tr>
+                                    <th>Routine Name</th>
+                                    <th>Category</th>
+                                    <th>Priority</th>
+                                    <th>Schedule Type</th>
+                                    <th>End Date</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for routine in routinesData %}
+
+                                <tr>
+                                    <td>{{ routine.routine_name }}</td>
+                                    <td>{{ routine.category }}</td>
+                                    <td>{{ routine.priority }}</td>
+                                    <td>{{ routine.schedule_Type }}</td>
+                                    <td>{{ routine.end_date or 'Ongoing' }}</td>
+                                </tr>
+
+                                {% else %}
+
+                                <tr>
+                                    <td colspan="5" class="no-routines">
+                                        <i class="bi bi-inbox"></i>
+                                        <br>
+                                        No routines found!
+                                    </td>
+                                </tr>
+
+                                {% endfor %}
+                            </tbody>
+                        </table>
                         <span class="spinner-border spinner-border-sm"></span> Loading your schedule…
                     </div>
                 </div>
