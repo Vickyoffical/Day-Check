@@ -22,14 +22,15 @@
 .dt-icon-btn{width:36px;height:36px;padding:0;display:grid;place-items:center}
 .dt-date-display{min-width:160px;text-align:center}.dt-date-display strong,.dt-date-display small{display:block}.dt-date-display strong{font:800 15px "Manrope"}.dt-date-display small{margin-top:3px;color:var(--dt-muted);font-size:10px}
 .dt-calendar-btn{cursor:pointer}.dt-calendar-btn i{margin-right:5px}
-.dt-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.dt-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
 .dt-stat{padding:17px;display:flex;align-items:center;gap:13px;min-height:91px}
 .dt-stat-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;font-size:18px;flex:0 0 auto}
 .icon-blue{color:#3157d5;background:#edf1ff}.icon-green{color:#28a878;background:#e9f8f1}.icon-orange{color:#df9148;background:#fff3e8}.icon-purple{color:#8175db;background:#f0edff}
 .dt-stat small{display:block;color:var(--dt-muted);font-size:11px}.dt-stat strong{display:block;margin-top:4px;font:800 23px "Manrope"}
 .dt-progress-panel{margin-top:16px;padding:21px 23px}
 .dt-progress-copy{align-items:center}.dt-progress-copy h2,.dt-focus-head h2,.dt-activity-heading h2{font:800 19px "Manrope";margin:5px 0}.dt-progress-copy p{margin:0;color:var(--dt-muted);font-size:11px}.dt-percent{font:800 27px "Manrope";color:var(--dt-primary)}
-.dt-progress-track{height:10px;margin-top:17px;background:#edf0f8;border-radius:20px;overflow:hidden}.dt-progress-track .progress-bar{background:linear-gradient(90deg,var(--dt-primary),var(--dt-purple));border-radius:20px;transition:width .35s}
+.dt-progress-track{height:10px;margin-top:17px;background:#edf0f8;border-radius:20px;overflow:hidden}
+.dt-progress-track .progress-bar{height:100%;:linear-gradient(90deg,var(--dt-primary),var(--dt-purple));border-radius:20px;transition: width .35s ease-in-out }
 .dt-progress-foot{display:flex;justify-content:space-between;margin-top:9px;color:#929aaa;font-size:10px}
 .dt-focus-panel{margin-top:23px;padding:20px;border-radius:17px;background:linear-gradient(115deg,#293f91,#5369d7 68%,#8175db);color:#fff;box-shadow:0 13px 30px rgba(49,87,213,.14)}
 .dt-focus-head{align-items:center}.dt-focus-head .dt-section-kicker{color:#cbd4ff}.dt-focus-head h2{color:#fff}.dt-focus-head h2 i{color:#ffda87;font-size:17px}.dt-focus-head p{color:#e0e5ff;font-size:11px}.dt-focus-count{padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.14);font-size:10px;white-space:nowrap}

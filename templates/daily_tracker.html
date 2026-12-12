@@ -231,12 +231,12 @@
                     <strong class="dt-percent" id="dtPercent">{{ percentage | default("0%")}}</strong>
                 </div>
                 <div class="progress dt-progress-track" role="progressbar" aria-label="Daily completion"
-                     aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dtProgress">
-                    <div class="progress-bar" id="dtProgressBar" style="width: 0%"></div>
+                     aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percentage}}">
+                    <div class="progress-bar" id="dtProgressBar"  style="width: {{ percentage }}%;"></div>
                 </div>
                 <div class="dt-progress-foot">
                     <span id="dtProgressCount">{{ completed | default(0)}} of {{ scheduled |default(0)}} activities completed</span>
-                    <span id="dtRemaining">No activities left to count</span>
+                    <span id="dtRemaining">{{ pending }} activities remaining</span>
                 </div>
             </section>
 

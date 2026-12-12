@@ -282,7 +282,7 @@ def daily_tracker():
         
         datenow = datetime.datetime.now()
         today = datenow.strftime("%d-%B-%Y")
-        return render_template("daily_tracker.html",date=today, scheduled=dbscheduled, completed=dbcompleted, pending=dbpending, percentage=prstr)        
+        return render_template("daily_tracker.html",date=today, scheduled=dbscheduled, completed=dbcompleted, pending=dbpending, percentage=round(pr, 2))
     except Exception as e:
         print(e)
 
