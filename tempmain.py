@@ -1,6 +1,6 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, session
+from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify
 import mysql.connector
-from datetime import date
+from datetime import date, timedelta  
 
 app:Flask = Flask(__name__)
 app.secret_key = "my_secret_key"
@@ -128,38 +128,124 @@ def submit_login():
             return redirect(url_for("login"))
     except Exception as ex:
         return redirect(url_for("login"))
+    
+
+def get_weekly_progress(user_id):
+    """Completion stats for the last 7 days (oldest first, today last)."""
+    today = date.today()
+    days = [today - timedelta(days=i) for i in range(6, -1, -1)]
+
+    conn = None
+    crsr = None
+    routines = []
+    done_by_day = {}
+
+    try:
+        conn = get_db_connection()
+        crsr = conn.cursor(dictionary=True)
+
+        crsr.execute('''
+            SELECT start_date, end_date FROM routines
+            WHERE user_id = %s AND schedule_Type = %s
+        ''', (user_id, "Every_Day"))
+        routines = crsr.fetchall()
+
+        crsr.execute('''
+            SELECT log_date, COUNT(*) AS done FROM routine_logs
+            WHERE user_id = %s AND status = 'completed'
+              AND log_date BETWEEN %s AND %s
+            GROUP BY log_date
+        ''', (user_id, days[0], days[-1]))
+        done_by_day = {r["log_date"]: r["done"] for r in crsr.fetchall()}
+    except Exception as ex:
+        print("Weekly progress error:", ex)
+    finally:
+        if crsr:
+            crsr.close()
+        if conn and conn.is_connected():
+            conn.close()
+
+    weekly = []
+    for d in days:
+        scheduled = sum(
+            1 for r in routines
+            if (not r["start_date"] or r["start_date"] <= d)
+            and (not r["end_date"] or r["end_date"] >= d)
+        )
+        completed = min(done_by_day.get(d, 0), scheduled) if scheduled else 0
+        weekly.append({
+            "label": d.strftime("%a"),
+            "date": d.strftime("%d %b"),
+            "scheduled": scheduled,
+            "completed": completed,
+            "percent": round(completed / scheduled * 100) if scheduled else 0,
+            "is_today": d == today,
+        })
+    return weekly
 
 @app.route("/dashboard") 
 def dashboard():
     username = session.get("username")
-    user_id = session.get("user_id")         
+    user_id = session.get("user_id")
+    today = date.today()
+
     conn = None
     crsr = None
-    select_every_day_task = []
-    
+    tasks = []
+
     try:
         conn = get_db_connection()
-        crsr = conn.cursor(dictionary=True)                
-        
-        query:str = '''Select routine_name, category, priority, schedule_Type, end_date from routines Where user_id = %s and schedule_Type = %s '''
-        crsr.execute(query,(user_id,"Every_Day"))
-        select_every_day_task = crsr.fetchall()
-        # return render_template("dashboard.html",select_every_day_task = select_every_day_task) 
-                    
+        crsr = conn.cursor(dictionary=True)
+        query = '''
+            SELECT r.routine_id, r.routine_name, r.category, r.priority,
+                   r.schedule_Type, r.start_date, r.end_date,
+                   COALESCE(l.status, 'pending') AS status
+            FROM routines r
+            LEFT JOIN routine_logs l
+                   ON l.routine_id = r.routine_id AND l.log_date = %s
+            WHERE r.user_id = %s
+              AND r.schedule_Type = %s
+        '''
+        crsr.execute(query, (today, user_id, "Every_Day"))
+        rows = crsr.fetchall()
+
+        # Keep only routines active today (empty dates count as open-ended)
+        tasks = [
+            r for r in rows
+            if (not r["start_date"] or r["start_date"] <= today)
+            and (not r["end_date"] or r["end_date"] >= today)
+        ]
     except Exception as ex:
-        # flash(jsonify(ex),"Error")
-        # return redirect(url_for("routine_management"))
-        print("Dashboard Error:", ex)
+        print("Daily tracker error:", ex)
         flash(str(ex), "Error")
-    
-    finally:       
+    finally:
         if crsr:
             crsr.close()
-
         if conn and conn.is_connected():
             conn.close()
+
+    scheduled = len(tasks)
+    completed = sum(1 for t in tasks if t["status"] == "completed")
+    skipped = sum(1 for t in tasks if t["status"] == "skipped")
+    priorities=sum(1 for t in tasks if t["priority"]=="high")
+    pending = scheduled - completed - skipped
+    percent = round(completed / scheduled * 100) if scheduled else 0
+    weekly = get_weekly_progress(user_id)
+    # print("WEEKLY:", weekly)
+
+    return render_template(
+        "dashboard.html",
+        username=username,
+        select_every_day_task=tasks,
+        scheduled=scheduled, completed=completed,
+        pending=pending, skipped=skipped, percent=percent,
+        date_label="Today",
+        date_sub=today.strftime("%A, %d %B %Y"),
+        priorites=priorities,
+        weekly=get_weekly_progress(user_id),
+    )
     
-    return render_template("dashboard.html", username = username, select_every_day_task = select_every_day_task) 
+    #return render_template("dashboard.html", username = username, select_every_day_task = select_every_day_task) 
 
 @app.route("/routine_management")
 def routine_management():
@@ -260,11 +346,160 @@ def routine_management_delete():
 
 @app.route("/daily_tracker")
 def daily_tracker():
-    return render_template("daily_tracker.html")
+    username = session.get("username")
+    user_id = session.get("user_id")
+    today = date.today()
+
+    conn = None
+    crsr = None
+    tasks = []
+
+    try:
+        conn = get_db_connection()
+        crsr = conn.cursor(dictionary=True)
+        query = '''
+            SELECT r.routine_id, r.routine_name, r.category, r.priority,
+                   r.schedule_Type, r.start_date, r.end_date,
+                   COALESCE(l.status, 'pending') AS status
+            FROM routines r
+            LEFT JOIN routine_logs l
+                   ON l.routine_id = r.routine_id AND l.log_date = %s
+            WHERE r.user_id = %s
+              AND r.schedule_Type = %s
+        '''
+        crsr.execute(query, (today, user_id, "Every_Day"))
+        rows = crsr.fetchall()
+
+        # Keep only routines active today (empty dates count as open-ended)
+        tasks = [
+            r for r in rows
+            if (not r["start_date"] or r["start_date"] <= today)
+            and (not r["end_date"] or r["end_date"] >= today)
+        ]
+    except Exception as ex:
+        print("Daily tracker error:", ex)
+        flash(str(ex), "Error")
+    finally:
+        if crsr:
+            crsr.close()
+        if conn and conn.is_connected():
+            conn.close()
+
+    scheduled = len(tasks)
+    completed = sum(1 for t in tasks if t["status"] == "completed")
+    skipped = sum(1 for t in tasks if t["status"] == "skipped")
+    priorities=sum(1 for t in tasks if t["priority"]=="high")
+    pending = scheduled - completed - skipped
+    percent = round(completed / scheduled * 100) if scheduled else 0
+
+    return render_template(
+        "daily_tracker.html",
+        username=username,
+        select_every_day_task=tasks,
+        scheduled=scheduled, completed=completed,
+        pending=pending, skipped=skipped, percent=percent,
+        date_label="Today",
+        date_sub=today.strftime("%A, %d %B %Y"),
+        priorites=priorities
+    )
+
+
+@app.route("/toggle_routine", methods=["POST"])
+def toggle_routine():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify(success=False, error="Not logged in"), 401
+
+    data = request.get_json(silent=True) or {}
+    routine_id = data.get("routine_id")
+    completed = bool(data.get("completed"))
+    today = date.today()
+
+    conn = None
+    crsr = None
+    try:
+        conn = get_db_connection()
+        crsr = conn.cursor()
+
+        crsr.execute("SELECT 1 FROM routines WHERE routine_id = %s AND user_id = %s",
+                     (routine_id, user_id))
+        if not crsr.fetchone():
+            return jsonify(success=False, error="Routine not found"), 404
+
+        if completed:
+            crsr.execute('''
+                INSERT INTO routine_logs (routine_id, user_id, log_date, status)
+                VALUES (%s, %s, %s, 'completed')
+                ON DUPLICATE KEY UPDATE status = 'completed'
+            ''', (routine_id, user_id, today))
+        else:
+            crsr.execute("DELETE FROM routine_logs WHERE routine_id = %s AND log_date = %s",
+                         (routine_id, today))
+        conn.commit()
+        return jsonify(success=True)
+    except Exception as ex:
+        if conn and conn.is_connected():
+            conn.rollback()
+        return jsonify(success=False, error=str(ex)), 500
+    finally:
+        if crsr:
+            crsr.close()
+        if conn and conn.is_connected():
+            conn.close()
 
 @app.route("/records_reports")
 def records_reports():
     username = session.get("username")
+    user_id = session.get("user_id")
+    today = date.today()
+
+    # conn = None
+    # crsr = None
+    # tasks = []
+
+    # try:
+    #     conn = get_db_connection()
+    #     crsr = conn.cursor(dictionary=True)
+    #     query = '''
+    #         SELECT r.routine_id, r.routine_name, r.category, r.priority,
+    #                r.schedule_Type, r.start_date, r.end_date,
+    #                l.log_date,
+    #                COALESCE(l.status, 'pending') AS status
+    #         FROM routines r
+    #         LEFT JOIN routine_logs l ON l.routine_id = r.routine_id
+    #         WHERE r.user_id = %s
+    #         ORDER BY l.log_date DESC, r.routine_name
+    #     '''
+    #     crsr.execute(query, (user_id))   # note the trailing comma
+    #     tasks = crsr.fetchall()
+    # except Exception as ex:
+    #     print("Records error:", ex)
+    #     flash(str(ex), "error")
+    # finally:
+    #     if crsr:
+    #         crsr.close()
+    #     if conn and conn.is_connected():
+    #         conn.close()
+
+    # scheduled = len(tasks)
+    # completed = sum(1 for t in tasks if t["status"] == "completed")
+    # skipped = sum(1 for t in tasks if t["status"] == "skipped")
+    # priorities = sum(1 for t in tasks if t["priority"] == "high")
+    # pending = scheduled - completed - skipped
+    # percent = round(completed / scheduled * 100) if scheduled else 0
+    # weekly = get_weekly_progress(user_id)
+
+    # return render_template(
+    #     "records_reports.html",
+    #     username=username,
+    #     select_every_day_task=tasks,
+    #     scheduled=scheduled, completed=completed,
+    #     pending=pending, skipped=skipped, percent=percent,
+    #     date_label="All time",
+    #     date_sub=today.strftime("%A, %d %B %Y"),
+    #     priorites=priorities,
+    #     weekly=weekly,
+    # )
     return render_template("records_reports.html", username = username)
 
 @app.route("/settings")

@@ -1,13 +1,69 @@
-/* Profile page additions. Uses the shared style.css variables and brand language. */
+:root {
+  --primary: #3157D5;
+  --purple: #8175DB;
+  --bg: #F7F8FC;
+  --navy: #202B45;
+  --muted: #737B8C;
+}/* Profile page additions. Uses the shared style.css variables and brand language. */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: "DM Sans", sans-serif;
+  background: var(--bg);
+  color: var(--navy);
+}
+h1, h2, h3 {
+  font-family: "Manrope", sans-serif;
+}
+
+
+
 .profile-page { min-height: 100vh; background: var(--bg); }
 .profile-header { position: relative; z-index: 5; }
 .profile-header-inner { max-width: 1600px; padding: 0 34px; gap: 24px; }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--navy); text-decoration: none; }
+.brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; color: white; background: linear-gradient(135deg, var(--primary), var(--purple)); font-size: 23px; }
+.brand-copy strong, .brand-copy small { display: block; }
+.brand-copy strong { font: 800 19px "Manrope"; }
+.brand-copy small { color: var(--muted); font-size: 9px; letter-spacing: 1px; }
+.header-username { color: var(--muted); font-size: 13px; font-weight: 700; }
+.profile-shell { min-height: calc(100vh - 80px); display: grid; grid-template-columns: 245px 1fr; }
+.sidebar { padding: 30px 18px; background: white; border-right: 1px solid #E9ECF4; }
+.sidebar-label { margin: 0 12px 15px; color: #A0A6B3; font-size: 10px; font-weight: 800; letter-spacing: 2px; }
+.sidebar-link { display: flex; align-items: center; gap: 13px; padding: 14px; margin-bottom: 5px; border-radius: 10px; color: #697286; font-size: 12px; font-weight: 600; text-decoration: none; }
+.sidebar-link i { font-size: 17px; }
+.sidebar-link:hover { color: var(--primary); background: #F4F6FF; }
+.sidebar-link.active { color: var(--primary); background: #EDF1FF; font-weight: 800; }
+.profile-main { padding: 45px; }
+.profile-content { max-width: 1050px; margin: auto; }
+.eyebrow { color: var(--primary); font-size: 10px; font-weight: 800; letter-spacing: 2px; }
+.page-title { margin: 10px 0 5px; font-size: 32px; font-weight: 800; }
+.page-description { color: var(--muted); font-size: 13px; }
+.profile-card { display: flex; align-items: center; gap: 25px; padding: 30px; margin-top: 30px; border: 1px solid #EDF0F6; border-radius: 17px; background: white; box-shadow: 0 8px 28px rgba(36,53,105,.045); }
+.profile-avatar { width: 105px; height: 105px; flex-shrink: 0; display: grid; place-items: center; border-radius: 28px; color: var(--primary); background: #EDF1FF; font-size: 48px; }
+.profile-name { margin: 8px 0 4px; font-size: 23px; font-weight: 800; }
+.profile-email { color: var(--muted); font-size: 12px; }
+.section-heading { margin: 35px 0 15px; font-size: 20px; font-weight: 800; }
+.info-card { padding: 10px 25px; border: 1px solid #EDF0F6; border-radius: 16px; background: white; }
+.info-item { display: flex; align-items: center; gap: 15px; padding: 20px 5px; border-bottom: 1px solid #F0F2F7; }
+.info-item:last-child { border-bottom: none; }
+.info-icon { width: 42px; height: 42px; flex-shrink: 0; display: grid; place-items: center; border-radius: 12px; color: var(--primary); background: #EDF1FF; font-size: 18px; }
+.info-item small, .info-item strong { display: block; }
+.info-item small {margin-bottom: 5px; color: #929AAA; font-size: 11px; }
+.info-item strong { font-size: 13px; overflow-wrap: anywhere; }
+.btn-primary-custom { padding: 11px 20px; border: none; border-radius: 9px; color: white; background: var(--primary); font-size: 12px; font-weight: 700; text-decoration: none; }
+.btn-primary-custom:hover { color: white; background: #2445B5; }
+.logout-link { color: #C65D6C; }
+.profile-footer { margin-top: 40px; color: #A0A6B3; text-align: center; font-size: 10px; }
 .header-quote { flex: 1; max-width: 520px; padding: 0 18px; color: #747d90; text-align: center; font-size: 12px; font-weight: 600; }
 .header-quote i { margin-right: 7px; color: var(--purple); font-size: 16px; }
 .profile-header-actions { min-width: 135px; justify-content: flex-end; }
 .header-user { color: #566176; font-size: 12px; font-weight: 700; }
 .header-avatar { width: 39px; height: 39px; display: grid; place-items: center; overflow: hidden; border: 2px solid #e9edff; border-radius: 13px; color: var(--primary); background: #f0f3ff; font-size: 20px; }
 .header-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.header-inner { min-height: 80px; padding: 0 35px; display: flex; align-items: center; justify-content: space-between; }
 .profile-shell { min-height: calc(100vh - 82px); display: grid; grid-template-columns: 248px minmax(0,1fr); }
 .profile-sidebar { position: sticky; top: 0; align-self: start; min-height: calc(100vh - 82px); padding: 34px 18px 24px; border-right: 1px solid var(--line); background: #fff; }
 .sidebar-label { padding: 0 13px; margin-bottom: 14px; color: #a0a6b3; font-size: 9px; font-weight: 800; letter-spacing: .15em; }
@@ -18,6 +74,7 @@
 .sidebar-link.active { color: var(--primary); background: #edf1ff; font-weight: 800; }
 .sidebar-link.active i { color: var(--primary); }
 .sidebar-motto { margin: 42px 7px 0; padding: 17px 15px; border: 1px solid #eeecff; border-radius: 13px; background: #f8f7ff; }
+.site-header { background: white; border-bottom: 1px solid #E9ECF4; }
 .motto-icon { color: var(--purple); font-size: 18px; }
 .sidebar-motto p { margin: 9px 0 0; color: #77728f; font-size: 10px; line-height: 1.7; }
 .profile-main { min-width: 0; padding: 38px clamp(20px,4vw,58px) 50px; }
@@ -127,13 +184,17 @@
 @media (max-width: 767.98px) {
   .profile-header-inner { min-height: 68px; padding-inline: 16px; }
   .header-quote { display: none; }
+  .header-inner { min-height: 70px; padding: 0 16px; }
   .profile-shell { display: block; }
   .profile-sidebar { position: relative; min-height: 0; padding: 9px 15px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .sidebar { padding: 10px; border-right: none; border-bottom: 1px solid #E9ECF4; overflow-x: auto; }
   .sidebar-label,.sidebar-motto { display: none; }
   .sidebar-nav { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; scrollbar-width: thin; }
   .sidebar-link { min-height: 39px; flex: 0 0 auto; gap: 7px; padding: 0 11px; font-size: 10px; white-space: nowrap; }
   .sidebar-link i { font-size: 14px; }
   .profile-main { padding: 27px 17px 35px; }
+  .profile-avatar { width: 80px; height: 80px; font-size: 38px; }
+  .profile-name { font-size: 18px; }
   .overview-card { align-items: flex-start; padding: 21px; }
   .overview-main { gap: 16px; }
   .profile-photo { width: 91px; height: 91px; border-radius: 25px; }
