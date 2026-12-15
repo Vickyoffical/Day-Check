@@ -84,6 +84,7 @@
             </span>
           </div>
 
+<<<<<<< HEAD
           <button
             class="icon-button sidebar-toggle d-lg-none"
             id="sidebarToggle"
@@ -97,6 +98,22 @@
         </div>
       </div>
     </header>
+=======
+      <section class="summary-grid" aria-label="Routine summary">
+        <article class="summary-card">
+          <div class="summary-icon icon-blue"><i class="bi bi-list-check"></i></div>
+          <div><span class="summary-label">Total Routines</span><strong>{{ total_routines|default(routines|length if routines is defined else 0) }}</strong><small>All your saved routines</small></div>
+        </article>
+        <article class="summary-card">
+          <div class="summary-icon icon-green"><i class="bi bi-play-circle"></i></div>
+          <div><span class="summary-label">Active Routines</span><strong>{{ active_routines|default(routines|length if routines is defined else 0) }}</strong><small>Ready for your daily tracker</small></div>
+        </article>
+        <article class="summary-card">
+          <div class="summary-icon icon-purple"><i class="bi bi-calendar2-check"></i></div>
+          <div><span class="summary-label">Scheduled Today</span><strong>{{ scheduled_today|default(0) }}</strong><small>Planned for today</small></div>
+        </article>
+      </section>
+>>>>>>> 5f3e981b60435e4c68cbfc0d42293833e8824d24
 
     <div class="dashboard-shell">
       <aside class="dashboard-sidebar" id="dashboardSidebar">

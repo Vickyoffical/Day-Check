@@ -1,6 +1,11 @@
 from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify
 import mysql.connector
+<<<<<<< HEAD
 from datetime import date, timedelta  
+=======
+from datetime import date, datetime
+import datetime
+>>>>>>> 5f3e981b60435e4c68cbfc0d42293833e8824d24
 
 app:Flask = Flask(__name__)
 app.secret_key = "my_secret_key"
@@ -346,6 +351,7 @@ def routine_management_delete():
 
 @app.route("/daily_tracker")
 def daily_tracker():
+<<<<<<< HEAD
     username = session.get("username")
     user_id = session.get("user_id")
     today = date.today()
@@ -417,10 +423,13 @@ def toggle_routine():
 
     conn = None
     crsr = None
+=======
+>>>>>>> 5f3e981b60435e4c68cbfc0d42293833e8824d24
     try:
         conn = get_db_connection()
         crsr = conn.cursor()
 
+<<<<<<< HEAD
         crsr.execute("SELECT 1 FROM routines WHERE routine_id = %s AND user_id = %s",
                      (routine_id, user_id))
         if not crsr.fetchone():
@@ -446,6 +455,26 @@ def toggle_routine():
             crsr.close()
         if conn and conn.is_connected():
             conn.close()
+=======
+        query = '''Select count(*) from routines Where schedule_Type="Every_Day"'''
+        crsr.execute(query)
+        dbscheduled = crsr.fetchone()[0] 
+        dbcompleted = 2
+        dbpending = int(dbscheduled) - int(dbcompleted)
+
+        dbpending = dbscheduled - dbcompleted
+        pr = (dbcompleted * 100 / dbscheduled) if dbscheduled > 0 else 0
+        print("Scheduled",dbscheduled)
+        print("Completed",dbcompleted)
+        print("Pending",dbpending)
+
+        
+        datenow = datetime.datetime.now()
+        today = datenow.strftime("%d-%B-%Y")
+        return render_template("daily_tracker.html",date=today, scheduled=dbscheduled, completed=dbcompleted, pending=dbpending, percentage=round(pr, 2))
+    except Exception as e:
+        print(e)
+>>>>>>> 5f3e981b60435e4c68cbfc0d42293833e8824d24
 
 @app.route("/records_reports")
 def records_reports():
